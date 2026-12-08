@@ -179,3 +179,62 @@ def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture
     replace_once(tree / "main.md", b"58(301), 13\xe2\x80\x9330, 1963", b"58(302), 13\xe2\x80\x9331, 1964")
     code, out = run(tree, capsys)
     assert code == 0, out
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "key"),
+    [
+        # each of these counts also occurs elsewhere, and the new value is itself a ledger text;
+        # only the phrase of this place catches the change
+        (
+            b"differences of 11 named pairs by more than $",
+            b"differences of 12 named pairs by more than $",
+            "abstract_e2_named",
+        ),
+        (
+            b"$C_{al}$ changed the signed differences of 11",
+            b"$C_{al}$ changed the signed differences of 12",
+            "intro_e2_named",
+        ),
+        (b"for none of the 11 v2 pairs (a", b"for none of the 12 v2 pairs (a", "intro_v2_rep_none"),
+        (b"with 28 named pairs; the fourth", b"with 12 named pairs; the fourth", "abstract_e1_named"),
+        (b"Of the 28 named pairs, only one", b"Of the 12 named pairs, only one", "intro_both_checks"),
+        (b"of 6.1\xe2\x80\x9313.3 (a post hoc", b"of 6.1\xe2\x80\x9312 (a post hoc", "intro_deff_v2"),
+        (b"three of the four tasks", b"two of the four tasks", "intro_tasks_established"),
+    ],
+)
+def test_count_repeated_in_abstract_and_introduction(
+    tree: Path, capsys: pytest.CaptureFixture[str], old: bytes, new: bytes, key: str
+) -> None:
+    replace_once(tree / "main.md", old, new)
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert f"[UNUSED] {key}" in out
+
+
+def test_report_survives_a_console_without_the_characters(tree: Path) -> None:
+    # under cp932 the en dash of a report cannot be encoded; the checker must still report the
+    # problem and exit 1 (a traceback would also exit 1 and look like a detection)
+    import os
+    import subprocess
+    import sys
+
+    replace_once(tree / "main.md", b"of 6.1\xe2\x80\x9313.3 (a post hoc", b"of 6.1\xe2\x80\x9312 (a post hoc")
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(REPO / "analysis" / "scripts" / "check_numbers.py"),
+            "--manuscript",
+            str(tree / "main.md"),
+            "--data-root",
+            str(tree / "raw"),
+        ],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "cp932"},
+        check=False,
+    )
+    out = proc.stdout.decode("cp932")
+    assert proc.returncode == 1, proc.stderr.decode("cp932", "replace")
+    assert b"Traceback" not in proc.stderr
+    assert "[UNUSED] intro_deff_v2" in out
+    assert "1 problem(s)" in out

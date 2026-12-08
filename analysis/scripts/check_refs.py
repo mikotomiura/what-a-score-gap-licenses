@@ -123,4 +123,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # A report can contain characters the console encoding lacks (an en dash under cp932).
+    # Without this the print raises, and the traceback exits 1 as if a problem had been found.
+    sys.stdout.reconfigure(errors="backslashreplace")  # type: ignore[union-attr]
     sys.exit(main())

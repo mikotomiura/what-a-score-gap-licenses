@@ -1046,6 +1046,66 @@ rows = '''
 '''
 
 # ------------------------------------------------------------------ allowed digits that are not results
+# ------------------------------------------------------------------ abstract and §1
+[n.intro_tasks_established]
+# three of the four registered tasks reached outcome (1); the fourth (G) has no verdict (stopped by the pilot gate)
+file = "exp1-verdict.json"
+expr = "word(len(d['established_batteries'])) + ' of the ' + word(len(d['batteries'])) + ' tasks' if all(d['batteries'][b]['verdict'] == 'ESTABLISHED' for b in d['established_batteries']) and [b for b in d['batteries'] if b not in d['established_batteries']] == ['G'] and d['batteries']['G']['verdict'] is None else 'other'"
+fmt = "str"
+text = "three of the four tasks"
+
+[n.intro_v2_rep_none]
+file = "sensitivity.json"
+# the replicate-mean bound reaches delta_min for no named v2 pair (written in §1 beside its label)
+expr = "(lambda E: 'reaches $\\Delta_{min}$ for ' +('none' if E['named_over_delta_min']['replicate'] == 0 else 'some') + ' of the ' + str(E['named_over_delta_min']['of']) + ' v2 pairs (a')(d['experiment1_stage2']['v2'])"
+fmt = "str"
+text = 'reaches $\Delta_{min}$ for none of the 11 v2 pairs (a'
+
+[n.intro_deff_v2]
+# §1 repeats the v2 range of §3.5 and §4.4; its own phrase keeps a change here from being masked
+file = "followup.json"
+expr = "(lambda D: 'with a design effect of %.1f–%.1f (a post hoc description)' % (min(D), max(D)))([x['pair_units']['deff'] for x in d['experiment1_stage2']['v2']['named']])"
+fmt = "str"
+text = "with a design effect of 6.1–13.3 (a post hoc description)"
+
+# The abstract and §1 repeat some counts. Each place has its own phrase, so that a change in
+# either place removes a ledger text (a bare count could be removed by another ledger text).
+[n.abstract_e2_named]
+file = "exp2-verdict.json"
+expr = "'by the aligned order changed the signed differences of ' + str(len(d['established'])) + ' named pairs' if d['verdict'] == 'ESTABLISHED' else 'other'"
+fmt = "str"
+text = "by the aligned order changed the signed differences of 11 named pairs"
+
+[n.intro_e2_named]
+file = "exp2-verdict.json"
+expr = "'by the aligned score $C_{al}$ changed the signed differences of ' + str(len(d['established'])) + ' named pairs' if d['verdict'] == 'ESTABLISHED' else 'other'"
+fmt = "str"
+text = "by the aligned score $C_{al}$ changed the signed differences of 11 named pairs"
+
+[n.abstract_e1_named]
+file = "exp1-verdict.json"
+expr = "'with ' + str(sum(len(d['batteries'][b]['named']) for b in d['established_batteries'])) + ' named pairs; the fourth was stopped'"
+fmt = "str"
+text = "with 28 named pairs; the fourth was stopped"
+
+[n.intro_e1_named]
+file = "exp1-verdict.json"
+expr = "'each reached outcome (1), with ' + str(sum(len(d['batteries'][b]['named']) for b in d['established_batteries'])) + ' named pairs'"
+fmt = "str"
+text = "each reached outcome (1), with 28 named pairs"
+
+[n.abstract_both_checks]
+file = "sensitivity.json"
+expr = "'of the ' + str(sum(len(d['experiment1_stage2'][b]['named']) for b in ('v2', 'v3', 'O_time'))) + ' named pairs only one passes both'"
+fmt = "str"
+text = "of the 28 named pairs only one passes both"
+
+[n.intro_both_checks]
+file = "sensitivity.json"
+expr = "'Of the ' + str(sum(len(d['experiment1_stage2'][b]['named']) for b in ('v2', 'v3', 'O_time'))) + ' named pairs, only one passes both'"
+fmt = "str"
+text = "Of the 28 named pairs, only one passes both"
+
 [allow]
 tokens = [
   "95%",   # one-sided 95% Clopper-Pearson: the level of the bound, a method constant
