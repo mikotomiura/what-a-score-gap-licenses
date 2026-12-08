@@ -405,6 +405,646 @@ expr = "mcse(d['p_negative_at_R'], load('exp2-pilot-gate.json')['n_sims'])"
 fmt = ".3f"
 text = "0.008"
 
+# ------------------------------------------------------------------ §4.1 Experiment 1: models and runs
+[n.e1_quant_main]
+# the one quantisation level shared by every model other than gemma2:9b
+file = "exp1-models.json"
+expr = "(lambda s: s.pop() if len(s) == 1 and len([k for k in d['models'] if k != 'gemma2:9b']) == 5 else 'mixed')({v['quantization_level'] for k, v in d['models'].items() if k != 'gemma2:9b'})"
+fmt = "str"
+text = "Q4_K_M"
+
+[n.e1_quant_gemma]
+file = "exp1-models.json"
+expr = "d['models']['gemma2:9b']['quantization_level']"
+fmt = "str"
+text = "Q4_0"
+
+[n.same_digest_all_runs]
+# every run's meta (both experiments) carries the digest recorded for its model
+file = "exp1-models.json"
+expr = "'the same file (by digest)' if all(m['model_digest'] == d['models'][m['model']]['model_digest'] for m in glob('meta/*/*/*/*/meta.json')) and len({m['model'] for m in glob('meta/*/*/*/*/meta.json')}) == 6 else 'different files'"
+fmt = "str"
+text = "the same file (by digest)"
+
+[n.e1_R_v2]
+file = "exp1-verdict.json"
+expr = "d['batteries']['v2']['R']"
+fmt = "d"
+text = "32"
+
+[n.e1_R_v3]
+file = "exp1-verdict.json"
+expr = "d['batteries']['v3']['R']"
+fmt = "d"
+text = "80"
+
+[n.e1_R_otime]
+file = "exp1-verdict.json"
+expr = "d['batteries']['O_time']['R']"
+fmt = "d"
+text = "138"
+
+[n.e1_units_v2]
+file = "sensitivity.json"
+expr = "d['experiment1_stage2']['v2']['n_units']"
+fmt = ","
+text = "1,920"
+
+[n.e1_units_v3]
+file = "sensitivity.json"
+expr = "d['experiment1_stage2']['v3']['n_units']"
+fmt = ","
+text = "2,400"
+
+[n.e1_units_otime]
+file = "sensitivity.json"
+expr = "d['experiment1_stage2']['O_time']['n_units']"
+fmt = ","
+text = "1,656"
+
+[n.e1_entered_all]
+# printed as "All six models entered and none was excluded"
+file = "exp1-verdict.json"
+expr = "'All ' + word(min(B['n_entered'] for B in [d['batteries'][b] for b in ('v2', 'v3', 'O_time')])) + ' models entered and none was excluded' if all(d['batteries'][b]['n_excluded'] == 0 and d['batteries'][b]['n_entered'] == 6 for b in ('v2', 'v3', 'O_time')) else 'not all entered'"
+fmt = "str"
+text = "All six models entered and none was excluded"
+
+# ------------------------------------------------------------------ §4.2 decisions
+[n.e1_named_total]
+file = "exp1-verdict.json"
+expr = "sum(len(d['batteries'][b]['named']) for b in d['established_batteries']) if all(d['batteries'][b]['verdict'] == 'ESTABLISHED' and d['batteries'][b]['concentration'] is None for b in d['established_batteries']) else -1"
+fmt = "d"
+text = "28"
+
+[n.e1_otime_all_14b]
+file = "exp1-verdict.json"
+expr = "'every named pair has qwen3:14b as the higher model' if all(n['pair'][0] == 'qwen3:14b' for n in d['batteries']['O_time']['named']) else 'not all'"
+fmt = "str"
+text = "every named pair has qwen3:14b as the higher model"
+
+[n.e1_size_order_v2_v3]
+file = "exp1-verdict.json"
+expr = "'In v2 and v3 the point estimates of the four qwen3 sizes follow the order of size; in O_time they do not' if [d['batteries'][b]['qwen3_prediction']['size_order'] for b in ('v2', 'v3', 'O_time')] == ['一致', '一致', '不一致'] else 'differs'"
+fmt = "str"
+text = "In v2 and v3 the point estimates of the four qwen3 sizes follow the order of size; in O_time they do not"
+
+[n.e1_otime_C_4b]
+file = "exp1-verdict.json"
+expr = "d['batteries']['O_time']['models']['qwen3:4b-q4_K_M']['C']"
+fmt = ".3f"
+text = "0.140"
+
+[n.e1_otime_C_8b]
+file = "exp1-verdict.json"
+expr = "d['batteries']['O_time']['models']['qwen3:8b']['C']"
+fmt = ".3f"
+text = "0.102"
+
+[n.e1_otime_qwen_named]
+file = "exp1-verdict.json"
+expr = "'the ' + word(len(d['batteries']['O_time']['qwen3_prediction']['named_pairs'])) + ' named pairs inside qwen3 follow it' if all(x['prediction'] == '一致' for x in d['batteries']['O_time']['qwen3_prediction']['named_pairs']) else 'not all follow'"
+fmt = "str"
+text = "the three named pairs inside qwen3 follow it"
+
+# ------------------------------------------------------------------ §4.3 what the named differences license
+[n.e1_v3_policy_15]
+# every v3 named pair carries the same list of policy pairs; its length
+file = "exp1-verdict.json"
+expr = "(lambda N: len(N[0]['fixture_pairs']) if len({str(sorted((x['high'], x['low']) for x in n['fixture_pairs'])) for n in N}) == 1 else -1)(d['batteries']['v3']['named'])"
+fmt = "d"
+text = "15"
+
+[n.e1_v3_named]
+file = "exp1-verdict.json"
+expr = "'all ' + str(len(d['batteries']['v3']['named'])) + ' v3 pairs'"
+fmt = "str"
+text = "all 12 v3 pairs"
+
+[n.e1_no_policy_v2_otime]
+file = "exp1-verdict.json"
+expr = "'For v2 and O_time no registered policy pair produces such a difference' if all(len(n['fixture_pairs']) == 0 for b in ('v2', 'O_time') for n in d['batteries'][b]['named']) else 'some'"
+fmt = "str"
+text = "For v2 and O_time no registered policy pair produces such a difference"
+
+[n.e1_sens_counts]
+file = "exp1-verdict.json"
+expr = "', '.join(word(sum(n['sensitivity_ok'] for n in d['batteries'][b]['named'])) + ' of the ' + (str(len(d['batteries'][b]['named'])) if len(d['batteries'][b]['named']) > 9 else word(len(d['batteries'][b]['named']))) + ' ' + b + ' pairs' for b in ('v2', 'v3')) + ' and ' + word(sum(n['sensitivity_ok'] for n in d['batteries']['O_time']['named'])) + ' of the ' + word(len(d['batteries']['O_time']['named'])) + ' O_time pairs'"
+fmt = "str"
+text = "nine of the 11 v2 pairs, eight of the 12 v3 pairs and one of the five O_time pairs"
+
+[n.e1_sens_otime_pair]
+file = "exp1-verdict.json"
+expr = "(lambda P: ' − '.join(P[0]) if len(P) == 1 else 'several')([n['pair'] for n in d['batteries']['O_time']['named'] if n['sensitivity_ok']])"
+fmt = "str"
+text = "qwen3:14b − qwen3:8b"
+
+[n.e1_r_speakable]
+# named pairs that meet the sensitivity condition and have no policy pair
+file = "exp1-verdict.json"
+expr = "(lambda c: str(sum(c.values())) + ' pairs: the ' + word(c['v2']) + ' v2 pairs and the ' + word(c['O_time']) + ' O_time pair' if c['v3'] == 0 else 'v3 counted')({b: sum(1 for n in d['batteries'][b]['named'] if n['sensitivity_ok'] and len(n['fixture_pairs']) == 0) for b in ('v2', 'v3', 'O_time')})"
+fmt = "str"
+text = "10 pairs: the nine v2 pairs and the one O_time pair"
+
+[n.e1_ex_delta]
+file = "sensitivity.json"
+expr = "next(n['delta'] for n in d['experiment1_stage2']['v2']['named'] if n['pair'] == ['qwen3:4b-q4_K_M', 'qwen3:1.7b'])"
+fmt = ".3f"
+text = "0.246"
+
+[n.e1_ex_lb]
+file = "exp1-verdict.json"
+expr = "next(n['lower_bound'] for n in d['batteries']['v2']['named'] if n['pair'] == ['qwen3:4b-q4_K_M', 'qwen3:1.7b'] and not n['sensitivity_ok'])"
+fmt = ".3f"
+text = "0.185"
+
+[n.e1_ex_r]
+file = "followup.json"
+expr = "next(n['decomposition']['r_part'] for n in d['experiment1_stage2']['v2']['named'] if n['pair'] == ['qwen3:4b-q4_K_M', 'qwen3:1.7b'])"
+fmt = "+.3f"
+text = "+0.208"
+
+[n.e1_ex_q]
+file = "followup.json"
+expr = "next(n['decomposition']['q_part'] for n in d['experiment1_stage2']['v2']['named'] if n['pair'] == ['qwen3:4b-q4_K_M', 'qwen3:1.7b'])"
+fmt = "+.3f"
+text = "+0.037"
+
+[n.e1_ex_q_17b]
+file = "exp1-verdict.json"
+expr = "d['batteries']['v2']['models']['qwen3:1.7b']['q']"
+fmt = ".2f"
+text = "0.85"
+
+[n.e1_r_larger_all]
+file = "followup.json"
+expr = "(lambda N: 'In all ' + str(len(N)) + ' pairs the contribution of $r$ is larger than that of $q$' if all(n['decomposition']['r_part'] > n['decomposition']['q_part'] for n in N) else 'not all')([n for b in ('v2', 'v3', 'O_time') for n in d['experiment1_stage2'][b]['named']])"
+fmt = "str"
+text = "In all 28 pairs the contribution of $r$ is larger than that of $q$"
+
+[n.e1_qpart_min]
+file = "followup.json"
+expr = "min(n['decomposition']['q_part'] for b in ('v2', 'v3', 'O_time') for n in d['experiment1_stage2'][b]['named'])"
+fmt = "+.3f"
+text = "−0.035"
+
+[n.e1_qpart_max]
+file = "followup.json"
+expr = "max(n['decomposition']['q_part'] for b in ('v2', 'v3', 'O_time') for n in d['experiment1_stage2'][b]['named'])"
+fmt = "+.3f"
+text = "+0.147"
+
+[n.e1_qpart_max_of]
+# printed as "(0.147 of 0.474)" for the pair with the largest q contribution, which must be v3 qwen3:14b - llama3.1:8b
+file = "followup.json"
+expr = "(lambda n: '(' + f(n['decomposition']['q_part'], '.3f') + ' of ' + f(n['decomposition']['delta_C'], '.3f') + ')' if n['pair'] == ['qwen3:14b', 'llama3.1:8b'] else 'other pair')(max((n for n in d['experiment1_stage2']['v3']['named']), key=lambda n: n['decomposition']['q_part']))"
+fmt = "str"
+text = "(0.147 of 0.474)"
+
+# ------------------------------------------------------------------ §4.4 unit of analysis
+[n.e1_rep_counts]
+file = "sensitivity.json"
+expr = "(lambda E: ('none' if E['v2']['named_over_delta_min']['replicate'] == 0 else word(E['v2']['named_over_delta_min']['replicate'])) + ' of the ' + str(E['v2']['named_over_delta_min']['of']) + ' v2 pairs, ' + word(E['v3']['named_over_delta_min']['replicate']) + ' of the ' + str(E['v3']['named_over_delta_min']['of']) + ' v3 pairs and ' + word(E['O_time']['named_over_delta_min']['replicate']) + ' of the ' + word(E['O_time']['named_over_delta_min']['of']) + ' O_time pairs')(d['experiment1_stage2'])"
+fmt = "str"
+text = "none of the 11 v2 pairs, six of the 12 v3 pairs and one of the five O_time pairs"
+
+[n.e1_rep_prereg_agree]
+# the pre-registered replicate bounds (verdict) agree with the recomputation for every named v2 and v3 pair
+file = "sensitivity.json"
+expr = "'(qwen3:14b − qwen3:1.7b, ' + f(next(n['lower_bound_replicate'] for n in d['experiment1_stage2']['O_time']['named'] if n['lower_bound_replicate'] >= 0.1 and n['pair'] == ['qwen3:14b', 'qwen3:1.7b']), '.3f') + ')' if all(abs(n['lower_bound_replicate'] - load('exp1-verdict.json')['batteries'][b]['replicate_lower_bounds'][' - '.join(n['pair'])]) < 1e-9 for b in ('v2', 'v3') for n in d['experiment1_stage2'][b]['named']) else 'disagree'"
+fmt = "str"
+text = "(qwen3:14b − qwen3:1.7b, 0.122)"
+
+[n.e1_types_v2v3]
+file = "sensitivity.json"
+expr = "'giving ' + word(d['experiment1_stage2']['v2']['n_item_types']) + ' types' if d['experiment1_stage2']['v2']['n_item_types'] == d['experiment1_stage2']['v3']['n_item_types'] else 'differ'"
+fmt = "str"
+text = "giving six types"
+
+[n.e1_types_otime]
+file = "sensitivity.json"
+expr = "'giving ' + str(d['experiment1_stage2']['O_time']['n_item_types']) + ' types'"
+fmt = "str"
+text = "giving 12 types"
+
+[n.e1_itemtype_none]
+file = "sensitivity.json"
+expr = "'for none of the ' + str(sum(d['experiment1_stage2'][b]['named_over_delta_min']['of'] for b in ('v2', 'v3', 'O_time'))) + ' pairs' if all(d['experiment1_stage2'][b]['named_over_delta_min']['item_type'] == 0 for b in ('v2', 'v3', 'O_time')) else 'some'"
+fmt = "str"
+text = "for none of the 28 pairs"
+
+[n.e1_ceiling_v2]
+file = "sensitivity.json"
+expr = "f(min(n['lower_bound_item_type_if_constant'] for n in d['experiment1_stage2']['v2']['named']), '.2f') + ' to ' + f(max(n['lower_bound_item_type_if_constant'] for n in d['experiment1_stage2']['v2']['named']), '.2f') + ' for v2'"
+fmt = "str"
+text = "−1.60 to −1.51 for v2"
+
+[n.e1_ceiling_v3]
+file = "sensitivity.json"
+expr = "f(min(n['lower_bound_item_type_if_constant'] for n in d['experiment1_stage2']['v3']['named']), '.2f') + ' to ' + f(max(n['lower_bound_item_type_if_constant'] for n in d['experiment1_stage2']['v3']['named']), '.2f') + ' for v3'"
+fmt = "str"
+text = "−1.59 to −1.48 for v3"
+
+[n.e1_ceiling_otime]
+file = "sensitivity.json"
+expr = "f(min(n['lower_bound_item_type_if_constant'] for n in d['experiment1_stage2']['O_time']['named']), '.2f') + ' to ' + f(max(n['lower_bound_item_type_if_constant'] for n in d['experiment1_stage2']['O_time']['named']), '.2f') + ' for O_time'"
+fmt = "str"
+text = "−1.08 to −1.03 for O_time"
+
+[n.e1_types_needed]
+file = "sensitivity.json"
+expr = "str(min(n['n_types_needed_if_constant'] for b in ('v2', 'v3', 'O_time') for n in d['experiment1_stage2'][b]['named'])) + ' to ' + str(max(n['n_types_needed_if_constant'] for b in ('v2', 'v3', 'O_time') for n in d['experiment1_stage2'][b]['named'])) + ' types'"
+fmt = "str"
+text = "36 to 360 types"
+
+[n.e1_types_all_positive]
+file = "sensitivity.json"
+expr = "str(sum(1 for b in ('v2', 'v3', 'O_time') for n in d['experiment1_stage2'][b]['named'] if n['item_type_positive'] == d['experiment1_stage2'][b]['n_item_types'])) + ' of the 28 pairs'"
+fmt = "str"
+text = "25 of the 28 pairs"
+
+[n.e1_types_fewest_over]
+# the fewest types above delta_min, and the pairs that have it (must be exactly the two named in the text)
+file = "sensitivity.json"
+expr = "(lambda k: word(k) + ' of six' if sorted((b, n['pair']) for b in ('v2', 'v3') for n in d['experiment1_stage2'][b]['named'] if n['item_type_over_delta_min'] == k) == [('v2', ['gemma2:9b', 'qwen3:4b-q4_K_M']), ('v3', ['qwen3:8b', 'qwen3:1.7b'])] and all(n['item_type_over_delta_min'] > k for n in d['experiment1_stage2']['O_time']['named']) else 'other pairs')(min(n['item_type_over_delta_min'] for b in ('v2', 'v3', 'O_time') for n in d['experiment1_stage2'][b]['named']))"
+fmt = "str"
+text = "three of six"
+
+[n.e1_both_checks]
+# named pairs with no policy pair and replicate bound >= delta_min: exactly one, O_time qwen3:14b - qwen3:1.7b
+file = "sensitivity.json"
+expr = "(lambda P: 'only one passes both' if P == [('O_time', ['qwen3:14b', 'qwen3:1.7b'])] else 'other')([(b, n['pair']) for b in ('v2', 'v3', 'O_time') for i, n in enumerate(d['experiment1_stage2'][b]['named']) if n['lower_bound_replicate'] >= load('exp1-verdict.json')['delta_min'] and len(load('exp1-verdict.json')['batteries'][b]['named'][i]['fixture_pairs']) == 0])"
+fmt = "str"
+text = "only one passes both"
+
+# ------------------------------------------------------------------ §4.6 per-model interval level
+[n.e1_series]
+file = "exp1-verdict.json"
+expr = "str(d['sum_M']) + ' series'"
+fmt = "str"
+text = "24 series"
+
+[n.e1_interval_level]
+# each side at alpha / (2 sum_M), as in the stage-2 scorer
+file = "exp1-verdict.json"
+expr = "'α/' + str(2 * d['sum_M'])"
+fmt = "str"
+text = "α/48"
+
+# ------------------------------------------------------------------ tables of §4
+# [t.<name>] rows = expression giving the body rows of the table after <!-- table: <name> -->.
+[t.e1_summary]
+file = "exp1-verdict.json"
+rows = '''
+([(lambda b, B, E: [
+    b,
+    '(1)' if B['verdict'] == 'ESTABLISHED' and B['concentration'] is None else B['verdict'],
+    f(len(B['named']), 'd'),
+    f(min(E), '.2f') + '–' + f(max(E), '.2f') + ' (' + f(min(n['lower_bound'] for n in B['named']), '.2f') + '–' + f(max(n['lower_bound'] for n in B['named']), '.2f') + ')',
+    f(sum(1 for n in B['named'] if n['sensitivity_ok']), 'd'),
+    'none' if all(len(n['fixture_pairs']) == 0 for n in B['named'])
+      else ('all (the same ' + f(len(B['named'][0]['fixture_pairs']), 'd') + ' policy pairs)'
+            if len({str(sorted((x['high'], x['low']) for x in n['fixture_pairs'])) for n in B['named']}) == 1 else 'some'),
+    f(min(m['C'] for m in B['models'].values()), '.2f') + '–' + f(max(m['C'] for m in B['models'].values()), '.2f'),
+    {'一致': 'yes', '不一致': 'no'}[B['qwen3_prediction']['size_order']],
+  ])(b, d['batteries'][b],
+     [next(x['estimate'] if x['pair'] == n['pair'] else -x['estimate'] for x in d['batteries'][b]['pairs'] if set(x['pair']) == set(n['pair']))
+      for n in d['batteries'][b]['named']])
+ for b in ('v2', 'v3', 'O_time')]
++ [['G', d['batteries']['G']['pilot_gate'] if d['batteries']['G']['verdict'] is None else 'ran', '—', '—', '—', '—', '—', '—']])
+'''
+
+[t.e1_named]
+# Delta from the verdict's pair table; contributions from followup; replicate bound from the verdict
+# (pre-registered, v2 and v3) or from the sensitivity record (post hoc, O_time)
+file = "exp1-verdict.json"
+rows = '''
+[(lambda b, n, fn, sn: [
+    b,
+    abbr(n['pair'][0]) + ' − ' + abbr(n['pair'][1]) if n['pair'] == fn['pair'] == sn['pair'] else 'PAIR MISMATCH',
+    f(next(x['estimate'] if x['pair'] == n['pair'] else -x['estimate'] for x in d['batteries'][b]['pairs'] if set(x['pair']) == set(n['pair'])), '.3f'),
+    f(n['lower_bound'], '.3f'),
+    f(fn['decomposition']['q_part'], '+.3f'),
+    f(fn['decomposition']['r_part'], '+.3f'),
+    'yes' if n['sensitivity_ok'] else 'no',
+    'none' if len(n['fixture_pairs']) == 0 else 'yes',
+    f(d['batteries'][b]['replicate_lower_bounds'][' - '.join(n['pair'])] if 'replicate_lower_bounds' in d['batteries'][b] else sn['lower_bound_replicate'], '.3f'),
+  ])(b, n, fn, sn)
+ for b in ('v2', 'v3', 'O_time')
+ for n, fn, sn in zip(d['batteries'][b]['named'], load('followup.json')['experiment1_stage2'][b]['named'], load('sensitivity.json')['experiment1_stage2'][b]['named'])]
+'''
+
+[t.e1_models]
+file = "exp1-verdict.json"
+rows = '''
+[[short(m)] + [c
+   for b in ('v2', 'v3', 'O_time')
+   for c in (f(d['batteries'][b]['models'][m]['C'], '.3f') + ' [' + f(d['batteries'][b]['models'][m]['C_interval'][0], '.3f') + ', ' + f(d['batteries'][b]['models'][m]['C_interval'][1], '.3f') + ']',
+             f(d['batteries'][b]['models'][m]['q'], '.3f') + ' / ' + f(d['batteries'][b]['models'][m]['r'], '.3f'))]
+ for m in d['batteries']['v2']['report_set']]
+'''
+
+# ------------------------------------------------------------------ §5.1 Experiment 2: runs
+# E = sensitivity record of Experiment 2, F = followup record of Experiment 2 (loaded inside each expression)
+[n.e2_units_calls]
+file = "exp2-verdict.json"
+expr = "(lambda E, C: f(E['n_units'], ',') + ' units of ' + word(C // E['n_units']) + ' calls' if E['n_units'] == d['R'] * 12 and C % E['n_units'] == 0 else 'mismatch')(load('sensitivity.json')['experiment2_stage3'], (lambda s: s.pop() if len(s) == 1 else -1)({x['n_calls'] for x in d['resends'].values()}))"
+fmt = "str"
+text = "2,448 units of eight calls"
+
+[n.e2_calls_per_model]
+file = "exp2-verdict.json"
+expr = "(lambda s: s.pop() if len(s) == 1 else -1)({x['n_calls'] for x in d['resends'].values()})"
+fmt = ","
+text = "19,584"
+
+[n.e2_calls_total]
+file = "exp2-verdict.json"
+expr = "sum(x['n_calls'] for x in d['resends'].values()) if len(d['resends']) == 6 else -1"
+fmt = ","
+text = "117,504"
+
+[n.e2_sends_total]
+file = "exp2-verdict.json"
+expr = "sum(x['n_sends'] for x in d['resends'].values())"
+fmt = ","
+text = "117,505"
+
+[n.e2_resend]
+file = "exp2-verdict.json"
+expr = "(lambda R: word(R[0][1]) + ' call of ' + R[0][0] + ' was sent a second time' if len(R) == 1 and all(c['n_sends'] == 2 for c in d['resends'][R[0][0]]['resent']) else 'other')([(m, x['n_resent_cells']) for m, x in d['resends'].items() if x['n_resent_cells'] > 0])"
+fmt = "str"
+text = "one call of qwen3:1.7b was sent a second time"
+
+# ------------------------------------------------------------------ §5.2 decision
+[n.e2_entered_all]
+file = "exp2-verdict.json"
+expr = "'All ' + word(d['n_entered']) + ' models entered and none was excluded' if len(d['excluded']) == 0 and d['n_entered'] == len(d['reporting']) else 'some excluded'"
+fmt = "str"
+text = "All six models entered and none was excluded"
+
+[n.e2_decision]
+file = "exp2-verdict.json"
+expr = "'The decision was outcome (1), with ' + str(len(d['established'])) + ' named ordered pairs; the concentration condition was not detected' if d['verdict'] == 'ESTABLISHED' and d['concentration'] is None else 'other'"
+fmt = "str"
+text = "The decision was outcome (1), with 11 named ordered pairs; the concentration condition was not detected"
+
+[n.e2_caption_named]
+file = "exp2-verdict.json"
+expr = "'The ' + str(len(d['established'])) + ' named pairs of Experiment 2'"
+fmt = "str"
+text = "The 11 named pairs of Experiment 2"
+
+[n.e2_minus_zero]
+# a contribution in Table 5 that is negative and rounds to zero
+file = "followup.json"
+expr = "(lambda xs: f(max(xs), '.3f') if xs else 'none')([n['by_order'][o][k] for n in d['experiment2_stage3']['named'] for o in ('aligned', 'anti') for k in ('q_part', 'r_part') if -0.0005 < n['by_order'][o][k] < 0])"
+fmt = "str"
+text = "−0.000"
+
+[n.e2_same_sign]
+file = "exp2-verdict.json"
+expr = "'Every named pair has the same sign in the $C_{al}$ difference and in the $T$ difference, and the higher model of each named pair is the higher one in both' if all(d['describe']['pair_orientation']['|'.join(p)]['C_al'] and d['describe']['pair_orientation']['|'.join(p)]['T'] for p in d['established']) else 'not all'"
+fmt = "str"
+text = "Every named pair has the same sign in the $C_{al}$ difference and in the $T$ difference, and the higher model of each named pair is the higher one in both"
+
+[n.e2_policy]
+file = "exp2-verdict.json"
+expr = "(lambda L: 'The same list of ' + str(len(L)) + ' registered policy pairs, common to all ' + str(len(d['describe']['named'])) + ' named pairs' if all(sorted((x['high'], x['low']) for x in n['fixture_pairs']) == L for n in d['describe']['named']) else 'lists differ')(sorted((x['high'], x['low']) for x in d['fixture_pairs_over_delta_min']))"
+fmt = "str"
+text = "The same list of 237 registered policy pairs, common to all 11 named pairs"
+
+[n.e2_sens]
+file = "exp2-verdict.json"
+expr = "word(len(d['sensitivity_ok'])).capitalize() + ' of the ' + str(len(d['established'])) + ' named pairs meet it' if len(d['sensitivity_ok']) == sum(n['sensitivity_ok'] for n in d['describe']['named']) else 'mismatch'"
+fmt = "str"
+text = "Six of the 11 named pairs meet it"
+
+[n.e2_ex_r_al]
+file = "followup.json"
+expr = "next(n['by_order']['aligned']['delta_r'] for n in d['experiment2_stage3']['named'] if n['pair'] == ['qwen3:14b', 'qwen3:4b-q4_K_M'] and ['qwen3:14b', 'qwen3:4b-q4_K_M'] in load('exp2-verdict.json')['sensitivity_ok'])"
+fmt = "+.3f"
+text = "+0.151"
+
+[n.e2_ex_r_anti]
+file = "followup.json"
+expr = "next(n['by_order']['anti']['delta_r'] for n in d['experiment2_stage3']['named'] if n['pair'] == ['qwen3:14b', 'qwen3:4b-q4_K_M'])"
+fmt = "+.3f"
+text = "−0.079"
+
+# ------------------------------------------------------------------ §5.3 the two orders separately
+[n.e2_r_al_range]
+file = "followup.json"
+expr = "(lambda xs: '(' + f(min(xs), '+.3f') + ' to ' + f(max(xs), '+.3f') + ')' if min(xs) > 0 else 'not all positive')([n['by_order']['aligned']['delta_r'] for n in d['experiment2_stage3']['named']])"
+fmt = "str"
+text = "(+0.149 to +0.371)"
+
+[n.e2_r_anti_neg]
+file = "followup.json"
+expr = "(lambda xs: 'negative for ' + str(len(xs)) + ' of the ' + str(len(d['experiment2_stage3']['named'])) + ' pairs (' + f(max(xs), '.3f') + ' to ' + f(min(xs), '.3f') + ')')([n['by_order']['anti']['delta_r'] for n in d['experiment2_stage3']['named'] if n['by_order']['anti']['delta_r'] < 0])"
+fmt = "str"
+text = "negative for 10 of the 11 pairs (−0.002 to −0.129)"
+
+[n.e2_r_anti_rest]
+file = "followup.json"
+expr = "(lambda R: ' − '.join(R[0]['pair']) + ', has ' + f(R[0]['by_order']['anti']['delta_r'], '+.3f') if len(R) == 1 else 'several')([n for n in d['experiment2_stage3']['named'] if n['by_order']['anti']['delta_r'] >= 0])"
+fmt = "str"
+text = "qwen3:14b − qwen3:8b, has +0.004"
+
+[n.e2_q_raw_example]
+file = "followup.json"
+expr = "(lambda n: f(n['by_order']['aligned']['delta_q'], '+.3f') + ' and ' + f(n['by_order']['anti']['delta_q'], '+.3f'))(next(n for n in d['experiment2_stage3']['named'] if n['pair'] == ['qwen3:4b-q4_K_M', 'qwen3:1.7b']))"
+fmt = "str"
+text = "+0.217 and +0.202"
+
+[n.e2_contrib_al_r]
+file = "followup.json"
+expr = "f(min(n['by_order']['aligned']['r_part'] for n in d['experiment2_stage3']['named']), '+.3f') + ' to ' + f(max(n['by_order']['aligned']['r_part'] for n in d['experiment2_stage3']['named']), '+.3f')"
+fmt = "str"
+text = "+0.283 to +0.651"
+
+[n.e2_contrib_al_q]
+file = "followup.json"
+expr = "f(min(n['by_order']['aligned']['q_part'] for n in d['experiment2_stage3']['named']), '+.3f') + ' to ' + f(max(n['by_order']['aligned']['q_part'] for n in d['experiment2_stage3']['named']), '+.3f')"
+fmt = "str"
+text = "+0.002 to +0.084"
+
+[n.e2_contrib_anti_r]
+file = "followup.json"
+expr = "f(min(n['by_order']['anti']['r_part'] for n in d['experiment2_stage3']['named']), '+.3f') + ' to ' + f(max(n['by_order']['anti']['r_part'] for n in d['experiment2_stage3']['named']), '+.3f')"
+fmt = "str"
+text = "−0.245 to +0.008"
+
+[n.e2_contrib_anti_q]
+file = "followup.json"
+expr = "f(min(n['by_order']['anti']['q_part'] for n in d['experiment2_stage3']['named']), '+.3f') + ' to ' + f(max(n['by_order']['anti']['q_part'] for n in d['experiment2_stage3']['named']), '+.3f')"
+fmt = "str"
+text = "−0.011 to +0.006"
+
+[n.e2_r_anti_models]
+file = "exp2-verdict.json"
+expr = "'between ' + f(min(x['breakdown']['anti']['r'] for x in d['describe']['models'].values()), '.3f') + ' and ' + f(max(x['breakdown']['anti']['r'] for x in d['describe']['models'].values()), '.3f')"
+fmt = "str"
+text = "between 0.432 and 0.561"
+
+[n.e2_canti_neg]
+file = "sensitivity.json"
+expr = "(lambda N: 'negative for ' + word(sum(1 for n in N if n['diff_C_anti'] < 0)) + ' of the ' + str(len(N)) + ' named pairs' if sum(1 for n in N if n['diff_C_anti'] < 0) == d['experiment2_stage3']['named_diff_C_anti_negative'] else 'mismatch')(d['experiment2_stage3']['named'])"
+fmt = "str"
+text = "negative for nine of the 11 named pairs"
+
+[n.e2_canti_pos]
+file = "sensitivity.json"
+expr = "' and '.join(' − '.join(short(x) for x in n['pair']) + ' (' + f(n['diff_C_anti'], '+.3f') + ')' for n in d['experiment2_stage3']['named'] if n['diff_C_anti'] >= 0)"
+fmt = "str"
+text = "qwen3:4b − qwen3:1.7b (+0.003) and qwen3:14b − qwen3:8b (+0.007)"
+
+[n.e2_canti_models]
+file = "exp2-verdict.json"
+expr = "(lambda L: ', '.join(L[:-1]) + ' and ' + L[-1])([m for m in d['reporting'] if d['describe']['models'][m]['C_anti'] < 0])"
+fmt = "str"
+text = "qwen3:8b, qwen3:14b and gemma2:9b"
+
+[n.e2_nine_of_11]
+file = "sensitivity.json"
+expr = "word(d['experiment2_stage3']['named_diff_C_anti_negative']) + ' of ' + str(len(d['experiment2_stage3']['named']))"
+fmt = "str"
+text = "nine of 11"
+
+[n.e2_fifteen_oriented]
+# all model pairs oriented by T: pairs whose C_anti difference has the opposite sign, inside and outside the named set
+file = "exp2-verdict.json"
+# A = all unordered model pairs, oriented so that the first has the higher T; O = those with the C_anti
+# difference of the opposite sign; N = the named pairs (all oriented by T, checked in e2_same_sign)
+expr = "(lambda M, N: (lambda A: (lambda O: 'Orienting all ' + str(len(A)) + ' model pairs by $T$, the $C_{anti}$ difference has the sign opposite to $T$ for ' + word(len([p for p in O if p in N])) + ' pairs, all of them named, and for ' + ('none' if len([p for p in O if p not in N]) == 0 else 'some') + ' of the ' + word(len([p for p in A if p not in N])) + ' pairs outside the named set' if len([p for p in O if p not in N]) == 0 else 'some outside')([p for p in A if M[p[0]]['C_anti'] < M[p[1]]['C_anti']]))([(a, b) if M[a]['T'] > M[b]['T'] else (b, a) for a in M for b in M if a < b]))(d['describe']['models'], [tuple(p) for p in d['established']])"
+fmt = "str"
+text = "Orienting all 15 model pairs by $T$, the $C_{anti}$ difference has the sign opposite to $T$ for nine pairs, all of them named, and for none of the four pairs outside the named set"
+
+# ------------------------------------------------------------------ §5.4 signs and ranks
+[n.e2_flip]
+file = "exp2-verdict.json"
+expr = "(lambda M, F: F[0][0] + ' − ' + F[0][1] + ' changes sign: ' + f(M[F[0][0]]['C_al'] - M[F[0][1]]['C_al'], '+.3f') + ' in $C_{al}$ and ' + f(M[F[0][0]]['T'] - M[F[0][1]]['T'], '+.3f') + ' in $T$' if len(F) == 1 and list(F[0]) not in d['established'] and list(F[0][::-1]) not in d['established'] else 'other')(d['describe']['models'], [(a, b) for a, b in [tuple(k.split('|')) for k in d['describe']['pair_orientation']] if d['describe']['pair_orientation'][a + '|' + b]['C_al'] != d['describe']['pair_orientation'][a + '|' + b]['T'] and a == 'gemma2:9b'])"
+fmt = "str"
+text = "gemma2:9b − qwen3:8b changes sign: −0.036 in $C_{al}$ and +0.018 in $T$"
+
+[n.e2_flip_only]
+file = "exp2-verdict.json"
+expr = "'the only one of the ' + str(len(d['describe']['pair_orientation']) // 2) + ' model pairs' if sum(1 for v in d['describe']['pair_orientation'].values() if v['C_al'] != v['T']) == 2 else 'more than one'"
+fmt = "str"
+text = "the only one of the 15 model pairs"
+
+[n.e2_rank_cal]
+file = "exp2-verdict.json"
+expr = "' > '.join(short(m) for m in d['describe']['ranks']['C_al']) + ' by $C_{al}$'"
+fmt = "str"
+text = "qwen3:14b > qwen3:4b > qwen3:8b > gemma2:9b > llama3.1:8b > qwen3:1.7b by $C_{al}$"
+
+[n.e2_rank_T]
+file = "exp2-verdict.json"
+expr = "' > '.join(short(m) for m in d['describe']['ranks']['T']) + ' by $T$'"
+fmt = "str"
+text = "qwen3:14b > qwen3:4b > gemma2:9b > qwen3:8b > llama3.1:8b > qwen3:1.7b by $T$"
+
+# ------------------------------------------------------------------ §5.5 P and T
+[n.e2_4b_T]
+file = "exp2-verdict.json"
+expr = "d['describe']['models']['qwen3:4b-q4_K_M']['T']"
+fmt = ".3f"
+text = "0.221"
+
+[n.e2_4b_P]
+file = "exp2-verdict.json"
+expr = "d['describe']['models']['qwen3:4b-q4_K_M']['P']"
+fmt = ".3f"
+text = "0.192"
+
+[n.e2_8b_T]
+file = "exp2-verdict.json"
+expr = "d['describe']['models']['qwen3:8b']['T']"
+fmt = ".3f"
+text = "0.121"
+
+[n.e2_8b_P]
+file = "exp2-verdict.json"
+expr = "d['describe']['models']['qwen3:8b']['P']"
+fmt = ".3f"
+text = "0.255"
+
+# ------------------------------------------------------------------ §5.6 unit of analysis
+[n.e2_rep]
+file = "sensitivity.json"
+expr = "(lambda E: str(E['named_over_delta_min']['replicate']) + ' of the ' + str(E['named_over_delta_min']['of']) + ' named pairs; the exception is ' + ' − '.join(next(n['pair'] for n in E['named'] if n['lower_bound_replicate'] < 0.1)) + ' (' + f(next(n['lower_bound_replicate'] for n in E['named'] if n['lower_bound_replicate'] < 0.1), '.3f') + ')' if E['named_over_delta_min']['replicate'] == len(E['named']) - 1 else 'other')(d['experiment2_stage3'])"
+fmt = "str"
+text = "10 of the 11 named pairs; the exception is qwen3:14b − qwen3:8b (0.072)"
+
+[n.e2_itemtype_none]
+file = "sensitivity.json"
+expr = "'for none of the ' + str(d['experiment2_stage3']['named_over_delta_min']['of']) + ' pairs' if d['experiment2_stage3']['named_over_delta_min']['item_type'] == 0 and d['experiment2_stage3']['n_item_types'] == 12 else 'some'"
+fmt = "str"
+text = "for none of the 11 pairs"
+
+[n.e2_ceiling]
+file = "sensitivity.json"
+expr = "f(min(n['lower_bound_item_type_if_constant'] for n in d['experiment2_stage3']['named']), '.2f') + ' to ' + f(max(n['lower_bound_item_type_if_constant'] for n in d['experiment2_stage3']['named']), '.2f')"
+fmt = "str"
+text = "−0.96 to −0.82"
+
+[n.e2_types_needed]
+file = "sensitivity.json"
+expr = "str(min(n['n_types_needed_if_constant'] for n in d['experiment2_stage3']['named'])) + ' to ' + str(max(n['n_types_needed_if_constant'] for n in d['experiment2_stage3']['named'])) + ' types'"
+fmt = "str"
+text = "57 to 275 types"
+
+[n.e2_types_positive]
+file = "sensitivity.json"
+expr = "str(min(n['item_type_positive'] for n in d['experiment2_stage3']['named'])) + ' to ' + str(max(n['item_type_positive'] for n in d['experiment2_stage3']['named'])) + ' of the ' + str(d['experiment2_stage3']['n_item_types']) + ' types'"
+fmt = "str"
+text = "10 to 12 of the 12 types"
+
+# ------------------------------------------------------------------ §5.7 three scores of O_time
+[n.e2_e1_otime_range]
+file = "exp1-verdict.json"
+expr = "f(min(m['C'] for m in d['batteries']['O_time']['models'].values()), '.2f') + ' to ' + f(max(m['C'] for m in d['batteries']['O_time']['models'].values()), '.2f')"
+fmt = "str"
+text = "0.01 to 0.30"
+
+[n.e2_named_sets]
+file = "exp2-verdict.json"
+expr = "word(len(load('exp1-verdict.json')['batteries']['O_time']['named'])) + ' pairs; Experiment 2: the difference in $P$, ' + str(len(d['established'])) + ' pairs'"
+fmt = "str"
+text = "five pairs; Experiment 2: the difference in $P$, 11 pairs"
+
+# ------------------------------------------------------------------ tables of §5
+[t.e2_models]
+file = "exp2-verdict.json"
+rows = '''
+[(lambda x: [short(m)]
+   + [f(x[k], '.3f') + ' [' + f(x[k + '_interval'][0], '.3f') + ', ' + f(x[k + '_interval'][1], '.3f') + ']' for k in ('C_al', 'C_anti')]
+   + [f(x['T'], '.3f'), f(x['P'], '.3f') + ' [' + f(x['P_interval'][0], '.3f') + ', ' + f(x['P_interval'][1], '.3f') + ']']
+   + [f(x['breakdown']['aligned'][k], '.3f') + ' / ' + f(x['breakdown']['anti'][k], '.3f') for k in ('q', 'r')]
+  )(d['describe']['models'][m])
+ for m in d['reporting']]
+'''
+
+[t.e2_named]
+# Delta and lower bound from the verdict; replicate bound and the C_al / C_anti / T differences from the
+# sensitivity record; contributions from followup; sensitivity condition from the verdict
+file = "exp2-verdict.json"
+rows = '''
+[(lambda p, pe, sn, fn: [
+    abbr(p[0]) + ' − ' + abbr(p[1]) if p == sn['pair'] == fn['pair'] else 'PAIR MISMATCH',
+    f(pe['estimate'], '.3f'),
+    f(pe['lower_bound'], '.3f'),
+    f(sn['lower_bound_replicate'], '.3f'),
+    f(sn['diff_C_al'], '+.3f'),
+    f(sn['diff_C_anti'], '+.3f'),
+    f(sn['diff_T'], '+.3f'),
+    f(fn['by_order']['aligned']['q_part'], '+.3f') + ' / ' + f(fn['by_order']['aligned']['r_part'], '+.3f'),
+    f(fn['by_order']['anti']['q_part'], '+.3f') + ' / ' + f(fn['by_order']['anti']['r_part'], '+.3f'),
+    'yes' if p in d['sensitivity_ok'] else 'no',
+  ])(p, d['describe']['pairs']['|'.join(p)], sn, fn)
+ for p, sn, fn in zip(d['established'], load('sensitivity.json')['experiment2_stage3']['named'], load('followup.json')['experiment2_stage3']['named'])]
+'''
+
 # ------------------------------------------------------------------ allowed digits that are not results
 [allow]
 tokens = [
@@ -419,5 +1059,10 @@ patterns = [
   '\bqwen3:[\w.-]+|\bllama3\.1:\w+|\bgemma2:\w+',   # model names
   '\bv[23]\b',                            # task names
   '\(Q[12]\)',                            # conditions of Waudby-Smith and Ramdas
+  'qwen3 ',                               # the model family
   'outcomes? \([123]\)|\([123]\) [a-z]',  # outcome labels
+  '(?m)^\d+\. ',                          # ordered-list numbers
+  '\*?Tables? \d+\b',                     # table labels
+  '\b14B\b',                             # the registered size bound of the population
+  '\b(?:1\.7|4|8|14)b\b',               # qwen3 sizes as labels (table legends)
 ]

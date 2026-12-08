@@ -13,15 +13,17 @@ license, and what to report beside a comparison when position and recency are co
 ## Checking the numbers
 
 Every number in `manuscript/main.md` is listed in `manuscript/numbers.toml` with the expression
-that computes it from a file in `data/raw/`. The check uses only the Python standard library
-(Python 3.11 or later):
+that computes it from a file in `data/raw/`; each table is listed with an expression that computes
+all of its body cells, and the table that follows `<!-- table: <name> -->` in the manuscript must
+equal them cell by cell. The check uses only the Python standard library (Python 3.11 or later):
 
 ```
 python analysis/scripts/check_numbers.py
 ```
 
 It fails when a ledger value no longer follows from its record, when a ledger text is missing from
-the manuscript, or when the manuscript contains a numeral that is not in the ledger. The mutation
+the manuscript, when a table differs from its record, or when the manuscript contains a numeral
+that is not in the ledger. The mutation
 tests in `analysis/tests/` show that each of these failures is detected:
 
 ```

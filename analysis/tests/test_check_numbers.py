@@ -94,3 +94,69 @@ def test_missing_primary_is_reported_not_passed(tree: Path, capsys: pytest.Captu
     code, out = run(tree, capsys)
     assert code == 1
     assert "[ERROR] sketch_cells" in out
+
+
+# --------------------------------------------------------------------------- tables
+def test_table_cell_altered_in_text(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    replace_once(tree / "main.md", b"| qwen3:14b | 0.723 [", b"| qwen3:14b | 0.724 [")
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[TABLE] e2_models row 4" in out
+    assert "'0.724" in out
+
+
+def test_table_primary_changed(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    replace_once(tree / "raw" / "exp2-verdict.json", b'"C_al": 0.7227328431372549', b'"C_al": 0.7237328431372549')
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[TABLE] e2_models row 4" in out
+
+
+def test_table_marker_removed(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    replace_once(tree / "main.md", b"<!-- table: e1_named -->", b"")
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[TABLE] e1_named: no Markdown table follows" in out
+    # the unchecked body is then scanned for numerals like any other text
+    assert "[UNSOURCED]" in out
+
+
+def test_table_row_dropped(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    row = "| O_time | 14b − gemma | 0.170 | 0.117 | +0.005 | +0.164 | no | none | 0.008 |\n".encode()
+    replace_once(tree / "main.md", row, b"")
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[TABLE] e1_named: primary gives 28 rows, manuscript has 27" in out
+
+
+def test_number_in_table_header_is_not_exempt(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    replace_once(tree / "main.md", b"| Task | Pair $a - b$ |", b"| Task (0.123) | Pair $a - b$ |")
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[UNSOURCED]" in out and "'0.123'" in out
+
+
+def test_marker_without_ledger_entry(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    replace_once(tree / "main.md", b"<!-- table: e1_models -->", b"<!-- table: e1_modelz -->")
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[TABLE] e1_modelz: marker in the manuscript has no [t.e1_modelz]" in out
+    assert "[TABLE] e1_models: no Markdown table follows" in out
+
+
+# --------------------------------------------------------------------------- phrases of counts
+def test_count_in_a_phrase_follows_the_primary(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # the first sensitivity flag in the file is O_time's qwen3:14b - qwen3:1.7b; set it to true
+    replace_once(tree / "raw" / "exp1-verdict.json", b'"sensitivity_ok": false', b'"sensitivity_ok": true')
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[MISMATCH] e1_sens_counts" in out and "two of the five O_time pairs" in out
+    assert "[MISMATCH] e1_sens_otime_pair" in out
+    assert "[TABLE] e1_named row 24" in out
+
+
+def test_word_for_a_count_altered_in_text(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    replace_once(tree / "main.md", b"Six of the 11 named pairs meet it", b"Seven of the 11 named pairs meet it")
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[UNUSED] e2_sens" in out

@@ -108,11 +108,198 @@ Separately, an injection model built on the noise of the null pilot (2,000 repet
 
 ## 4 Experiment 1: discriminability
 
-*To be written.*
+Experiment 1 asks whether the tasks separate the six models under the pre-registered decision rule and, where they do, what each named difference licenses.
+
+### 4.1 Models and runs
+
+The six models are qwen3 at four sizes (1.7b, 4b, 8b and 14b), llama3.1:8b and gemma2:9b, served by Ollama with the decoding of §3.8. Five of them are quantised to Q4_K_M and gemma2:9b to Q4_0; the 4b model is the tag qwen3:4b-q4_K_M, written qwen3:4b below. Each model was the same file (by digest) in every run of both experiments.
+
+Entry was restricted to models that pass a common lookup condition: a separate arm of O_time must pass a frozen rule before a model enters any task. This selects the compared population on an ability close to the construct, and we state it as a restriction of the population, not as a format check. All six models entered and none was excluded. Each task was scored in its frozen row order (for O_time, the row order shuffled per unit); the aligned and anti-aligned orders belong to Experiment 2 only. The number of replicates was fixed per task before the main run: $R$ = 32 for v2, 80 for v3 and 138 for O_time, that is 1,920, 2,400 and 1,656 units per model.
+
+For G the pilot gate stopped the experiment before the main run (STOP_POWER, a stop for design capacity): with the noise seen in the pilot, the registered budget could not raise the test. G stays in the test family (§3.6), and nothing is said about its discriminability.
+
+### 4.2 Decisions
+
+<!-- table: e1_summary -->
+
+| Task | Decision | Named pairs | $\Delta$ range (lower bounds) | Meet the sensitivity condition | A registered policy pair gives the same difference | $C$ across the six models | Point estimates of the qwen3 sizes in size order |
+|---|---|---|---|---|---|---|---|
+| v2 | (1) | 11 | 0.19–0.65 (0.14–0.61) | 9 | none | 0.34–0.99 | yes |
+| v3 | (1) | 12 | 0.21–0.81 (0.17–0.78) | 8 | all (the same 15 policy pairs) | 0.10–0.91 | yes |
+| O_time | (1) | 5 | 0.16–0.29 (0.11–0.25) | 1 | none | 0.01–0.30 | no |
+| G | STOP_POWER | — | — | — | — | — | — |
+
+*Table 1.* Pre-registered decisions of Experiment 1 ($K$ = 120, $\alpha$ = 0.05, $\Delta_{min}$ = 0.10). $\Delta$ is the point estimate of $C(a) - C(b)$ for a named pair, and the lower bounds are the one-sided bounds at $\alpha/K$. The policy-pair column is the check of §3.9 on the difference in $C$. The last column is a pre-registered descriptive prediction; because $C$ contains $q$, agreement with size is not evidence about the construct.
+
+Each of v2, v3 and O_time reached outcome (1), with 28 named ordered pairs in total, and the concentration condition was not detected in any of them (Table 1). In O_time every named pair has qwen3:14b as the higher model. In v2 and v3 the point estimates of the four qwen3 sizes follow the order of size; in O_time they do not (qwen3:4b, 0.140, lies above qwen3:8b, 0.102), although the three named pairs inside qwen3 follow it.
+
+### 4.3 What the named differences license
+
+<!-- table: e1_named -->
+
+| Task | Pair $a - b$ | $\Delta$ | Lower bound | Contribution of $q$ | Contribution of $r$ | Sensitivity condition | Policy pair | Lower bound over replicate means |
+|---|---|---|---|---|---|---|---|---|
+| v2 | 4b − 1.7b | 0.246 | 0.185 | +0.037 | +0.208 | no | none | −0.385 |
+| v2 | 8b − 1.7b | 0.438 | 0.392 | +0.075 | +0.363 | yes | none | −0.241 |
+| v2 | 8b − 4b | 0.192 | 0.145 | +0.037 | +0.154 | no | none | −0.421 |
+| v2 | 14b − 1.7b | 0.647 | 0.612 | +0.105 | +0.542 | yes | none | −0.088 |
+| v2 | 14b − 4b | 0.402 | 0.357 | +0.064 | +0.337 | yes | none | −0.267 |
+| v2 | 14b − 8b | 0.210 | 0.175 | +0.024 | +0.186 | yes | none | −0.404 |
+| v2 | llama − 1.7b | 0.635 | 0.600 | +0.101 | +0.534 | yes | none | −0.098 |
+| v2 | llama − 4b | 0.389 | 0.345 | +0.059 | +0.329 | yes | none | −0.276 |
+| v2 | llama − 8b | 0.197 | 0.161 | +0.019 | +0.178 | yes | none | −0.413 |
+| v2 | gemma − 1.7b | 0.539 | 0.495 | +0.088 | +0.451 | yes | none | −0.168 |
+| v2 | gemma − 4b | 0.293 | 0.244 | +0.048 | +0.245 | yes | none | −0.346 |
+| v3 | 8b − 1.7b | 0.211 | 0.167 | +0.031 | +0.180 | no | yes | −0.063 |
+| v3 | 14b − 1.7b | 0.810 | 0.782 | +0.098 | +0.713 | yes | yes | 0.465 |
+| v3 | 14b − 4b | 0.728 | 0.691 | +0.061 | +0.667 | yes | yes | 0.392 |
+| v3 | 14b − 8b | 0.599 | 0.558 | +0.033 | +0.566 | yes | yes | 0.279 |
+| v3 | 14b − llama | 0.474 | 0.435 | +0.147 | +0.327 | yes | yes | 0.170 |
+| v3 | 14b − gemma | 0.238 | 0.201 | +0.020 | +0.218 | yes | yes | −0.038 |
+| v3 | llama − 1.7b | 0.337 | 0.295 | −0.004 | +0.341 | no | yes | 0.048 |
+| v3 | llama − 4b | 0.255 | 0.206 | −0.035 | +0.289 | no | yes | −0.026 |
+| v3 | gemma − 1.7b | 0.572 | 0.528 | +0.067 | +0.506 | yes | yes | 0.256 |
+| v3 | gemma − 4b | 0.490 | 0.443 | +0.038 | +0.452 | yes | yes | 0.182 |
+| v3 | gemma − 8b | 0.361 | 0.310 | +0.014 | +0.347 | yes | yes | 0.068 |
+| v3 | gemma − llama | 0.236 | 0.187 | +0.109 | +0.126 | no | yes | −0.040 |
+| O_time | 14b − 1.7b | 0.293 | 0.247 | +0.038 | +0.255 | no | none | 0.122 |
+| O_time | 14b − 4b | 0.162 | 0.111 | +0.012 | +0.150 | no | none | 0.001 |
+| O_time | 14b − 8b | 0.199 | 0.150 | +0.005 | +0.194 | yes | none | 0.036 |
+| O_time | 14b − llama | 0.240 | 0.188 | +0.023 | +0.217 | no | none | 0.072 |
+| O_time | 14b − gemma | 0.170 | 0.117 | +0.005 | +0.164 | no | none | 0.008 |
+
+*Table 2.* The 28 named pairs of Experiment 1. 1.7b, 4b, 8b and 14b are the qwen3 sizes; llama is llama3.1:8b and gemma is gemma2:9b. The contributions of $q$ and $r$ (§3.3) are post hoc descriptions. The last column is the lower bound when the units of a replicate are pooled into one observation: a pre-registered secondary description for v2 and v3 and a post hoc description for O_time.
+
+*Policy pairs.* For every named pair of v3, the same 15 registered policy pairs produce a difference of the same sign that exceeds $\Delta_{min}$. The registration fixed in advance that an outcome (1) of v3 is a score difference only, and all 12 v3 pairs are reported as such. For v2 and O_time no registered policy pair produces such a difference. For v2 this statement is limited to the synthetic policies that we checked (§3.2); for O_time it concerns $C$ in the shuffled row order, not the aligned or anti-aligned orders of Experiment 2.
+
+*Sensitivity condition.* The condition is met by nine of the 11 v2 pairs, eight of the 12 v3 pairs and one of the five O_time pairs (qwen3:14b − qwen3:8b). A difference in $r$ may therefore be spoken of for 10 pairs: the nine v2 pairs and the one O_time pair, which meet the condition and for which no registered policy pair produces the difference. The condition is stricter than the decomposition suggests. For qwen3:4b − qwen3:1.7b on v2, $\Delta$ = 0.246 with lower bound 0.185, and the contribution of $r$ (+0.208) is far larger than that of $q$ (+0.037). The pair still fails the condition: qwen3:1.7b has $q$ = 0.85 on v2 (§3.4), and setting its outputs outside the pair to the worst value removes the decision.
+
+*Decomposition (post hoc description).* In all 28 pairs the contribution of $r$ is larger than that of $q$. The contribution of $q$ ranges from −0.035 to +0.147; the largest is for qwen3:14b − llama3.1:8b on v3 (0.147 of 0.474).
+
+### 4.4 Sensitivity to the unit of analysis
+
+These analyses do not change any decision.
+
+*Replicate means.* When the units of a replicate are pooled into one observation, the lower bound reaches $\Delta_{min}$ for none of the 11 v2 pairs, six of the 12 v3 pairs and one of the five O_time pairs (qwen3:14b − qwen3:1.7b, 0.122). For v2 the failure is not only the cost of fewer observations: the replicate (layout) means vary widely, with a design effect of 6.1–13.3 (§3.5). For O_time the design effect is close to one, and the drop comes from the smaller number of observations.
+
+*Item types (post hoc description).* Pooling the units by item type (the probe for v2 and v3, giving six types; the family and room for O_time, giving 12 types), the lower bound reaches $\Delta_{min}$ for none of the 28 pairs. With this interval (bounded, finite-sample, at $\alpha/K$) so few types carry no information: even if every type had the same difference, equal to the observed mean, the bound would be −1.60 to −1.51 for v2, −1.59 to −1.48 for v3 and −1.08 to −1.03 for O_time, and reaching $\Delta_{min}$ would take 36 to 360 types. This is a property of the interval, not a finding that the differences are unstable across items. The point estimates per type are positive in every type for 25 of the 28 pairs; the fewest types above $\Delta_{min}$ are three of six (gemma2:9b − qwen3:4b on v2 and qwen3:8b − qwen3:1.7b on v3).
+
+*Both checks (post hoc description).* Of the 28 pairs, only one passes both the policy-pair check and the replicate-mean bound: qwen3:14b − qwen3:1.7b on O_time.
+
+### 4.5 What the decision states
+
+The decision tool prints a fixed statement for each outcome. For the three tasks with outcome (1) it reads, in our translation from the Japanese output: "On this task, this schedule and this setting, a score difference in the direction defined by the specified attribute appeared reliably among the registered entrant models of up to 14B (the named pairs)." Here *setting* means the decoding and the quantisation. The statement is conditioned on the schedule (layout, display order and date format), treats the pre-fixed seeds as a sample of the decoding randomness, and does not extend to new layouts or new items. For v3 the tool adds that the outcome is fixed at a score difference and is not a responsiveness to the attribute. For O_time it adds that the lookup condition used another arm of the same task, so the result holds on a selected population. For G it prints, again in our translation: "With this noise and budget, $R$ cannot raise the test (design capacity). Nothing is said about discriminability."
+
+### 4.6 Scores of each model
+
+<!-- table: e1_models -->
+
+| Model | v2 $C$ [interval] | v2 $q$ / $r$ | v3 $C$ [interval] | v3 $q$ / $r$ | O_time $C$ [interval] | O_time $q$ / $r$ |
+|---|---|---|---|---|---|---|
+| qwen3:1.7b | 0.342 [0.310, 0.375] | 0.848 / 0.702 | 0.102 [0.082, 0.125] | 0.808 / 0.563 | 0.009 [−0.009, 0.028] | 0.752 / 0.506 |
+| qwen3:4b | 0.588 [0.544, 0.630] | 0.920 / 0.819 | 0.184 [0.151, 0.219] | 0.887 / 0.604 | 0.140 [0.109, 0.172] | 0.943 / 0.574 |
+| qwen3:8b | 0.780 [0.743, 0.812] | 0.972 / 0.901 | 0.314 [0.275, 0.353] | 0.943 / 0.666 | 0.102 [0.075, 0.132] | 0.970 / 0.553 |
+| qwen3:14b | 0.990 [0.978, 0.996] | 0.999 / 0.995 | 0.913 [0.894, 0.929] | 0.996 / 0.958 | 0.301 [0.262, 0.343] | 0.994 / 0.652 |
+| llama3.1:8b | 0.977 [0.963, 0.986] | 0.993 / 0.992 | 0.439 [0.404, 0.472] | 0.795 / 0.776 | 0.061 [0.030, 0.094] | 0.870 / 0.535 |
+| gemma2:9b | 0.881 [0.853, 0.906] | 0.983 / 0.948 | 0.675 [0.643, 0.705] | 0.971 / 0.847 | 0.132 [0.103, 0.164] | 0.970 / 0.568 |
+
+*Table 3.* Score $C$ of each model with its simultaneous two-sided interval, and $q$ and $r$ (§3.3). The intervals are simultaneous over the 24 series of the registration (six models and four tasks, counting G), with each side at level α/48. They are descriptions and are not used in the decision. The intervals of Experiment 2 (Table 4) are at a different level.
 
 ## 5 Experiment 2: record order
 
-*To be written.*
+Experiment 2 asks, for one task (O_time), how much the signed score difference of a model pair changes when the records are presented only in the order that puts the more recent day last, compared with the mean of both orders.
+
+### 5.1 Design
+
+Two orders of the twelve rows are used. In the *aligned* order the six rows of the older day come first and the six rows of the more recent day last, so position and recency are confounded. In the *anti-aligned* order the more recent day comes first. Within a day the rooms keep the same order in both. A unit is the eight calls formed by two arms × two date formats × two orders, and the eight calls share one decoding seed.
+
+$C_{al}$ and $C_{anti}$ are the scores in the aligned and anti-aligned orders; each contains the pairing of the two arms and both date formats. From them,
+
+$$T = \tfrac12\,(C_{al} + C_{anti}), \qquad P = \tfrac12\,(C_{al} - C_{anti}).$$
+
+$T$ is the equal-weight mean of both orders and $P$ is the change of the score with the presentation order. For a deterministic policy that does not read the digits of the date labels, does not read the words after the labels and chooses by position, $T$ is zero in every unit, while $P$ can be $\pm 1$ (§3.2). The quantity of the experiment is the change in a signed model-pair difference when $T$ is replaced by the aligned score alone:
+
+$$\Delta(a, b) = [C_{al}(a) - C_{al}(b)] - [T(a) - T(b)] = P(a) - P(b).$$
+
+The decision rule is that of §3, applied to $\Delta(a, b)$ with $\Delta_{min}$ = 0.10, $R$ = 204 and $K$ = 30, after a null pilot. The six models and their files are those of Experiment 1. Each model received 2,448 units of eight calls, that is 19,584 calls, and 117,504 calls in total; one call of qwen3:1.7b was sent a second time with the same request (the registration allows a resend only after a failed transmission), giving 117,505 sends.
+
+### 5.2 Decision and the quantities of each model
+
+All six models entered and none was excluded. The decision was outcome (1), with 11 named ordered pairs; the concentration condition was not detected.
+
+<!-- table: e2_models -->
+
+| Model | $C_{al}$ [interval] | $C_{anti}$ [interval] | $T$ | $P$ [interval] | $q$ aligned / anti-aligned | $r$ aligned / anti-aligned |
+|---|---|---|---|---|---|---|
+| qwen3:1.7b | −0.013 [−0.036, 0.010] | 0.026 [0.002, 0.050] | 0.006 | −0.019 [−0.041, 0.002] | 0.759 / 0.766 | 0.491 / 0.517 |
+| qwen3:4b | 0.413 [0.378, 0.447] | 0.029 [−0.006, 0.064] | 0.221 | 0.192 [0.161, 0.222] | 0.977 / 0.969 | 0.711 / 0.515 |
+| qwen3:8b | 0.377 [0.341, 0.411] | −0.134 [−0.171, −0.097] | 0.121 | 0.255 [0.222, 0.289] | 0.989 / 0.988 | 0.690 / 0.432 |
+| qwen3:14b | 0.723 [0.691, 0.752] | −0.127 [−0.175, −0.080] | 0.298 | 0.425 [0.390, 0.459] | 0.998 / 0.999 | 0.862 / 0.436 |
+| llama3.1:8b | 0.041 [0.012, 0.070] | 0.112 [0.080, 0.143] | 0.076 | −0.035 [−0.061, −0.010] | 0.911 / 0.916 | 0.522 / 0.561 |
+| gemma2:9b | 0.340 [0.305, 0.375] | −0.062 [−0.098, −0.026] | 0.139 | 0.201 [0.168, 0.234] | 0.995 / 0.996 | 0.671 / 0.469 |
+
+*Table 4.* Quantities of each model in Experiment 2 (pre-registered secondary descriptions). The intervals are two-sided with each side at level $\alpha/2$ and no correction for multiplicity; they are descriptions, are not used in the decision, and are not on the same level as those of Table 3.
+
+<!-- table: e2_named -->
+
+| Pair $a - b$ | $\Delta$ | Lower bound | Lower bound over replicate means | $C_{al}$ difference | $C_{anti}$ difference | $T$ difference | Aligned: contribution of $q$ / $r$ | Anti-aligned: contribution of $q$ / $r$ | Sensitivity condition |
+|---|---|---|---|---|---|---|---|---|---|
+| 4b − 1.7b | 0.211 | 0.164 | 0.111 | +0.426 | +0.003 | +0.214 | +0.044 / +0.382 | +0.006 / −0.003 | no |
+| 4b − llama | 0.227 | 0.180 | 0.126 | +0.372 | −0.082 | +0.145 | +0.015 / +0.357 | +0.004 / −0.086 | no |
+| 8b − 1.7b | 0.275 | 0.225 | 0.172 | +0.390 | −0.160 | +0.115 | +0.042 / +0.348 | −0.011 / −0.149 | no |
+| 8b − llama | 0.291 | 0.239 | 0.186 | +0.336 | −0.246 | +0.045 | +0.017 / +0.319 | −0.000 / −0.245 | yes |
+| 14b − 1.7b | 0.444 | 0.392 | 0.334 | +0.736 | −0.153 | +0.291 | +0.084 / +0.651 | −0.011 / −0.142 | yes |
+| 14b − 4b | 0.233 | 0.186 | 0.133 | +0.310 | −0.156 | +0.077 | +0.012 / +0.298 | −0.001 / −0.155 | yes |
+| 14b − 8b | 0.170 | 0.120 | 0.072 | +0.346 | +0.007 | +0.176 | +0.005 / +0.341 | −0.001 / +0.008 | yes |
+| 14b − llama | 0.460 | 0.412 | 0.350 | +0.682 | −0.239 | +0.222 | +0.034 / +0.649 | −0.000 / −0.239 | yes |
+| 14b − gemma | 0.224 | 0.178 | 0.124 | +0.382 | −0.065 | +0.158 | +0.002 / +0.381 | −0.000 / −0.065 | yes |
+| gemma − 1.7b | 0.221 | 0.171 | 0.119 | +0.353 | −0.088 | +0.133 | +0.038 / +0.315 | −0.003 / −0.084 | no |
+| gemma − llama | 0.237 | 0.188 | 0.135 | +0.300 | −0.173 | +0.063 | +0.016 / +0.283 | +0.002 / −0.176 | no |
+
+*Table 5.* The 11 named pairs of Experiment 2 (labels as in Table 2). $\Delta$ is the difference in $P$, equal to the $C_{al}$ difference minus the $T$ difference; the lower bound is at $\alpha/K$. The replicate-mean bound and the contributions of $q$ and $r$ (§3.3) are post hoc descriptions; −0.000 marks a negative value that rounds to zero.
+
+*Signs.* Every named pair has the same sign in the $C_{al}$ difference and in the $T$ difference, and the higher model of each named pair is the higher one in both. What changes is the size: the aligned difference is larger than the difference of the means of both orders by more than $\Delta_{min}$.
+
+*Policy pairs.* The same list of 237 registered policy pairs, common to all 11 named pairs, produces a difference in $P$ of the same sign that exceeds $\Delta_{min}$. None of the named differences is therefore counted as evidence of responsiveness to the attribute. In Experiment 1 no policy pair produced the O_time differences because the quantity checked there was $C$ in the shuffled order; here it is $P$, which the pairing does not protect (§3.2).
+
+*Sensitivity condition.* Six of the 11 named pairs meet it. In Experiment 2 the condition licenses only the direction in which the $r$ difference changes between the two orders, not the sign of the $r$ difference in either order (§3.9), and because of the policy pairs even that is not a statement about responsiveness to the attribute. qwen3:14b − qwen3:4b illustrates the limit: it meets the condition, and its $r$ difference is +0.151 in the aligned order and −0.079 in the anti-aligned order. What the condition supports is that the $r$ difference is larger in the aligned order; it does not support that qwen3:14b has the lower $r$ in the anti-aligned order.
+
+### 5.3 The two orders separately (description)
+
+The raw differences in $q$ and $r$ by order are pre-registered secondary descriptions; their contributions are post hoc. No confirmatory test was made of any statement in this subsection.
+
+In the aligned order the $r$ difference of every named pair is positive (+0.149 to +0.371). In the anti-aligned order it is negative for 10 of the 11 pairs (−0.002 to −0.129); the remaining pair, qwen3:14b − qwen3:8b, has +0.004. The raw $q$ differences are almost the same in both orders (for qwen3:4b − qwen3:1.7b, +0.217 and +0.202). Split into contributions, the aligned $C$ difference comes from the contribution of $r$ (+0.283 to +0.651; the contribution of $q$ is +0.002 to +0.084), and so does the anti-aligned difference (the contribution of $r$ is −0.245 to +0.008 and that of $q$ is −0.011 to +0.006). In the anti-aligned order every model has $r$ between 0.432 and 0.561, so the factor $2\bar r - 1$ is small and a difference in $q$ barely moves $C$.
+
+The $C_{anti}$ difference is negative for nine of the 11 named pairs and positive only for qwen3:4b − qwen3:1.7b (+0.003) and qwen3:14b − qwen3:8b (+0.007); $C_{anti}$ itself is negative for qwen3:8b, qwen3:14b and gemma2:9b. The nine of 11 follows almost entirely from how the pairs were named. Since the $C_{al}$ difference is the $T$ difference plus the $P$ difference and the $C_{anti}$ difference is the $T$ difference minus the $P$ difference, and since a named pair has a $P$ difference above $\Delta_{min}$, the $C_{anti}$ difference is negative whenever the $P$ difference exceeds the $T$ difference. Orienting all 15 model pairs by $T$, the $C_{anti}$ difference has the sign opposite to $T$ for nine pairs, all of them named, and for none of the four pairs outside the named set.
+
+### 5.4 Signs and ranks of all pairs (pre-registered secondary description)
+
+Outside the named pairs, gemma2:9b − qwen3:8b changes sign: −0.036 in $C_{al}$ and +0.018 in $T$. It is the only one of the 15 model pairs whose sign differs between $C_{al}$ and $T$. The point-estimate ranks of the six models are qwen3:14b > qwen3:4b > qwen3:8b > gemma2:9b > llama3.1:8b > qwen3:1.7b by $C_{al}$ and qwen3:14b > qwen3:4b > gemma2:9b > qwen3:8b > llama3.1:8b > qwen3:1.7b by $T$. We do not make the change of rank a main conclusion.
+
+### 5.5 $P$ and $T$ (post hoc description)
+
+One alternative reading is that $P$ only scales with $T$, so that a model scoring higher overall also changes more with the order. If so, $P/T$ would be similar across models. For qwen3:4b, $T$ = 0.221 and $P$ = 0.192; for qwen3:8b, $T$ = 0.121 and $P$ = 0.255, so the two models are ordered oppositely by $T$ and by $P$. These are six points, and for the two models with $T$ near zero (qwen3:1.7b and llama3.1:8b) the ratio is unstable, so we do not claim to have rejected the proportional reading (§6).
+
+### 5.6 Sensitivity to the unit of analysis (post hoc description)
+
+When the units of a replicate are pooled, the lower bound reaches $\Delta_{min}$ for 10 of the 11 named pairs; the exception is qwen3:14b − qwen3:8b (0.072). The design effect of the unit differences in $P$ is 0.76–0.97 (§3.5), so the units within a replicate are nearly uncorrelated. Pooled by item type (family and room, 12 types), the bound reaches $\Delta_{min}$ for none of the 11 pairs; as in Experiment 1, so few types carry no information with this interval (the bound with no variance across types would be −0.96 to −0.82, and reaching $\Delta_{min}$ would take 57 to 275 types). The point estimates per type are positive in 10 to 12 of the 12 types.
+
+### 5.7 Three scores of O_time
+
+O_time now has three scores per model: $C$ in the shuffled order of Experiment 1 (0.01 to 0.30 across the six models, $R$ = 138), and $C_{al}$, $C_{anti}$ and $T$ of Experiment 2 (Table 4). The two experiments use different replicates and seeds, so the scores are not compared on the same units. The named sets are also based on different quantities (Experiment 1: the difference in $C$, five pairs; Experiment 2: the difference in $P$, 11 pairs), and we do not use either to confirm the other.
+
+### 5.8 What the decision states
+
+The decision tool prints a statement and three required qualifications. We give them in our translation from the Japanese output, with three internal identifiers (a section number and two variable names) removed from the first and the arm label of the lookup written out in the third:
+
+1. "On this schedule and this setting of O_time, between the confounded version that aligns the position and the recency of presentation and the equal-weight mean of both orders, the signed score differences of the named pairs among the registered entrant models of up to 14B changed by more than $\Delta_{min}$. Registered policy pairs can also produce a difference of the same sign that exceeds $\Delta_{min}$. A difference in $r$ is spoken of only for pairs that meet the sensitivity condition, and the differences in $q$ and in $r$ by order are always reported beside the named pairs."
+2. "Conditioned on this schedule of O_time (layout, display order, date format, and the aligned and anti-aligned orders). The pre-fixed sequence of seeds was treated as a sample of the decoding randomness. Generalisation to new layouts, new items or new orders is not shown."
+3. "Under this setting. The population is restricted by the lookup arm of O_time (because the lookup used an arm of the same task, the result holds on a selected population)."
+4. "An effect by which the labels are easier to read in one order than in the other (for example, reading the labels correctly only in the chronological layout) is also contained in $P$, and in this comparison it cannot be separated from policies that choose by position."
+
+### 5.9 What to report when position and recency are confounded
+
+From this one task we draw a recommendation about reporting, not about the models. For a task in which the order of the records confounds position with recency, measure both orders and report, for each order, the score of each model with its interval, $q$ and $r$; the change $P$ (and $T$) of each model; and, for each compared pair, the differences in $C_{al}$, $C_{anti}$ and $T$ with their contributions of $q$ and $r$. Table 4 and Table 5 are this report for O_time. A difference should not be quoted without saying which order it comes from. Scores measured in a shuffled order are outside this recommendation, because we did not measure how they relate to the two orders. $T$ has the form of the familiar correction that averages over both positions (Wang et al.); we do not recommend replacing the aligned score by $T$, because reporting $T$ alone hides the pairs whose difference changes with the order.
 
 ## 6 Limitations and what we do not claim
 
