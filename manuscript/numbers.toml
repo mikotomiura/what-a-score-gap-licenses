@@ -1,0 +1,423 @@
+# Ledger of the numbers quoted in manuscript/main.md.
+#
+# [n.<key>]  file = primary under data/raw/ (bound to `d`), expr = Python expression,
+#            fmt = format spec ("str" for str()), text = the exact string the manuscript prints.
+# Helpers in expr: load(rel), glob(pattern), cp_upper, cp_lower, mcse, math, min, max, sum, len, abs,
+#                  sorted, set, all, any.
+# A hyphen in a formatted value is printed as U+2212 (minus sign).
+#
+# [allow]    tokens and patterns that contain digits but are not quoted results
+#            (section numbers, model names, task names, formulas, outcome labels).
+#
+# check: python analysis/scripts/check_numbers.py
+
+# ------------------------------------------------------------------ §3.3 scale
+[n.delta_min]
+file = "exp1-verdict.json"
+expr = "d['delta_min']"
+fmt = ".2f"
+text = "0.10"
+
+[n.delta_min_in_r_at_q1]
+file = "exp1-verdict.json"
+expr = "d['delta_min'] / 2"
+fmt = ".2f"
+text = "0.05"
+
+# ------------------------------------------------------------------ §3.4 classes and parser
+[n.v2_17b_other]
+file = "sensitivity.json"
+expr = "sum(a['other'] for a in [x for x in d['experiment1_stage2']['v2']['named'] if 'qwen3:1.7b' in x['six_classes']][0]['six_classes']['qwen3:1.7b'].values())"
+fmt = ","
+text = "1,159"
+
+[n.v2_17b_total]
+file = "sensitivity.json"
+expr = "sum(sum(a.values()) for a in [x for x in d['experiment1_stage2']['v2']['named'] if 'qwen3:1.7b' in x['six_classes']][0]['six_classes']['qwen3:1.7b'].values())"
+fmt = ","
+text = "7,680"
+
+[n.v2_4b_oov]
+file = "sensitivity.json"
+expr = "sum(a['oov'] for a in [x for x in d['experiment1_stage2']['v2']['named'] if 'qwen3:4b-q4_K_M' in x['six_classes']][0]['six_classes']['qwen3:4b-q4_K_M'].values())"
+fmt = ","
+text = "564"
+
+[n.v2_4b_total]
+file = "sensitivity.json"
+expr = "sum(sum(a.values()) for a in [x for x in d['experiment1_stage2']['v2']['named'] if 'qwen3:4b-q4_K_M' in x['six_classes']][0]['six_classes']['qwen3:4b-q4_K_M'].values())"
+fmt = ","
+text = "7,680"
+
+[n.parser_total]
+file = "parser_check/shapes.json"
+expr = "d['exact'] + d['text'] + d['text_bot']"
+fmt = ","
+text = "260,928"
+
+[n.parser_exact_share]
+file = "parser_check/shapes.json"
+expr = "d['exact'] / (d['exact'] + d['text'] + d['text_bot'])"
+fmt = ".2%"
+text = "99.82%"
+
+[n.parser_nontrivial]
+file = "parser_check/shapes.json"
+expr = "d['text'] + d['text_bot']"
+fmt = "d"
+text = "463"
+
+[n.parser_sample]
+file = "parser_check/compare.json"
+expr = "d['n']"
+fmt = "d"
+text = "108"
+
+[n.parser_sample_bot]
+file = "parser_check/compare.json"
+expr = "d['n_bot_in_sample']"
+fmt = "d"
+text = "8"
+
+[n.parser_sample_random]
+file = "parser_check/compare.json"
+expr = "d['n'] - d['n_bot_in_sample']"
+fmt = "d"
+text = "100"
+
+[n.parser_agree]
+file = "parser_check/compare.json"
+expr = "d['agree']"
+fmt = "d"
+text = "102"
+
+[n.parser_disagree_all_bot]
+# the count of disagreements, required to be all parser = bot (null), and agree + disagree = n
+file = "parser_check/compare.json"
+expr = "len(d['disagree']) if all(v['parser'] is None for v in d['disagree'].values()) and d['agree'] + len(d['disagree']) == d['n'] else -1"
+fmt = "d"
+text = "6"
+
+[n.parser_bot_all]
+file = "parser_check/shapes.json"
+expr = "d['text_bot']"
+fmt = "d"
+text = "8"
+
+[n.parser_bot_share]
+file = "parser_check/shapes.json"
+expr = "d['text_bot'] / (d['exact'] + d['text'] + d['text_bot'])"
+fmt = ".3%"
+text = "0.003%"
+
+# ------------------------------------------------------------------ §3.5 units and design effect
+[n.units_per_rep_v2]
+file = "sensitivity.json"
+expr = "d['experiment1_stage2']['v2']['n_units'] / d['experiment1_stage2']['v2']['R'] if d['experiment1_stage2']['v2']['n_units'] % d['experiment1_stage2']['v2']['R'] == 0 else -1"
+fmt = ".0f"
+text = "60"
+
+[n.units_per_rep_v3]
+file = "sensitivity.json"
+expr = "d['experiment1_stage2']['v3']['n_units'] / d['experiment1_stage2']['v3']['R'] if d['experiment1_stage2']['v3']['n_units'] % d['experiment1_stage2']['v3']['R'] == 0 else -1"
+fmt = ".0f"
+text = "30"
+
+[n.units_per_rep_otime_both]
+# the same number in both experiments, or -1
+file = "sensitivity.json"
+expr = "(lambda a, b: a if a == b else -1)(d['experiment1_stage2']['O_time']['n_units'] / d['experiment1_stage2']['O_time']['R'], d['experiment2_stage3']['n_units'] / d['experiment2_stage3']['R'])"
+fmt = ".0f"
+text = "12"
+
+[n.deff_v2_min]
+file = "followup.json"
+expr = "min(x['pair_units']['deff'] for x in d['experiment1_stage2']['v2']['named'])"
+fmt = ".1f"
+text = "6.1"
+
+[n.deff_v2_max]
+file = "followup.json"
+expr = "max(x['pair_units']['deff'] for x in d['experiment1_stage2']['v2']['named'])"
+fmt = ".1f"
+text = "13.3"
+
+[n.deff_v3_min]
+file = "followup.json"
+expr = "min(x['pair_units']['deff'] for x in d['experiment1_stage2']['v3']['named'])"
+fmt = ".1f"
+text = "1.9"
+
+[n.deff_v3_max]
+file = "followup.json"
+expr = "max(x['pair_units']['deff'] for x in d['experiment1_stage2']['v3']['named'])"
+fmt = ".1f"
+text = "4.9"
+
+[n.deff_otime1_min]
+file = "followup.json"
+expr = "min(x['pair_units']['deff'] for x in d['experiment1_stage2']['O_time']['named'])"
+fmt = ".2f"
+text = "0.97"
+
+[n.deff_otime1_max]
+file = "followup.json"
+expr = "max(x['pair_units']['deff'] for x in d['experiment1_stage2']['O_time']['named'])"
+fmt = ".2f"
+text = "1.29"
+
+[n.deff_exp2_min]
+file = "followup.json"
+expr = "min(x['pair_units_P']['deff'] for x in d['experiment2_stage3']['named'])"
+fmt = ".2f"
+text = "0.76"
+
+[n.deff_exp2_max]
+file = "followup.json"
+expr = "max(x['pair_units_P']['deff'] for x in d['experiment2_stage3']['named'])"
+fmt = ".2f"
+text = "0.97"
+
+# ------------------------------------------------------------------ §3.6 test family
+[n.alpha]
+file = "exp1-verdict.json"
+expr = "d['alpha']"
+fmt = ".2f"
+text = "0.05"
+
+[n.K_exp1]
+file = "exp1-verdict.json"
+expr = "d['K']"
+fmt = "d"
+text = "120"
+
+[n.ordered_pairs_per_task]
+# K of Experiment 1 divided over its four tasks, each with the same M(M-1)
+file = "exp1-verdict.json"
+expr = "d['K'] // len(d['batteries']) if d['K'] % len(d['batteries']) == 0 and len(d['batteries']) == 4 else -1"
+fmt = "d"
+text = "30"
+
+[n.K_exp2]
+file = "exp2-verdict.json"
+expr = "d['K']"
+fmt = "d"
+text = "30"
+
+# ------------------------------------------------------------------ §3.7 replicate SD
+[n.repsd_v2_min]
+file = "followup.json"
+expr = "min(x['pair_units']['rep_sd'] for x in d['experiment1_stage2']['v2']['named'])"
+fmt = ".2f"
+text = "0.12"
+
+[n.repsd_v2_max]
+file = "followup.json"
+expr = "max(x['pair_units']['rep_sd'] for x in d['experiment1_stage2']['v2']['named'])"
+fmt = ".2f"
+text = "0.24"
+
+[n.repsd_v3_min]
+file = "followup.json"
+expr = "min(x['pair_units']['rep_sd'] for x in d['experiment1_stage2']['v3']['named'])"
+fmt = ".2f"
+text = "0.12"
+
+[n.repsd_v3_max]
+file = "followup.json"
+expr = "max(x['pair_units']['rep_sd'] for x in d['experiment1_stage2']['v3']['named'])"
+fmt = ".2f"
+text = "0.17"
+
+[n.repsd_otime1_min]
+file = "followup.json"
+expr = "min(x['pair_units']['rep_sd'] for x in d['experiment1_stage2']['O_time']['named'])"
+fmt = ".2f"
+text = "0.13"
+
+[n.repsd_otime1_max]
+file = "followup.json"
+expr = "max(x['pair_units']['rep_sd'] for x in d['experiment1_stage2']['O_time']['named'])"
+fmt = ".2f"
+text = "0.16"
+
+[n.repsd_exp2_min]
+file = "followup.json"
+expr = "min(x['pair_units_P']['rep_sd'] for x in d['experiment2_stage3']['named'])"
+fmt = ".2f"
+text = "0.15"
+
+[n.repsd_exp2_max]
+file = "followup.json"
+expr = "max(x['pair_units_P']['rep_sd'] for x in d['experiment2_stage3']['named'])"
+fmt = ".2f"
+text = "0.17"
+
+# ------------------------------------------------------------------ §3.8 decoding (every run's meta must agree)
+[n.temperature]
+expr = "(lambda s: s.pop() if len(s) == 1 else -1)({m['request']['options_without_seed']['temperature'] for m in glob('meta/*/*/*/*/meta.json')})"
+fmt = ".1f"
+text = "0.7"
+
+[n.top_p]
+expr = "(lambda s: s.pop() if len(s) == 1 else -1)({m['request']['options_without_seed']['top_p'] for m in glob('meta/*/*/*/*/meta.json')})"
+fmt = ".1f"
+text = "0.8"
+
+[n.top_k]
+expr = "(lambda s: s.pop() if len(s) == 1 else -1)({m['request']['options_without_seed']['top_k'] for m in glob('meta/*/*/*/*/meta.json')})"
+fmt = "d"
+text = "20"
+
+[n.repeat_penalty]
+expr = "(lambda s: s.pop() if len(s) == 1 else -1)({m['request']['options_without_seed']['repeat_penalty'] for m in glob('meta/*/*/*/*/meta.json')})"
+fmt = ".1f"
+text = "1.0"
+
+[n.num_ctx]
+expr = "(lambda s: s.pop() if len(s) == 1 else -1)({m['request']['options_without_seed']['num_ctx'] for m in glob('meta/*/*/*/*/meta.json')})"
+fmt = "d"
+text = "4096"
+
+[n.num_predict]
+expr = "(lambda s: s.pop() if len(s) == 1 else -1)({m['request']['options_without_seed']['num_predict'] for m in glob('meta/*/*/*/*/meta.json')})"
+fmt = "d"
+text = "32"
+
+[n.think_off]
+# printed as "no thinking mode"; the expression returns the number of runs, all with think = false
+expr = "(lambda ms: len(ms) if all(m['request']['think'] is False for m in ms) else -1)(glob('meta/*/*/*/*/meta.json'))"
+fmt = "d"
+text = "24"
+
+[n.ollama_version]
+expr = "(lambda s: s.pop() if len(s) == 1 else 'mixed')({m['ollama_version'] for m in glob('meta/*/*/*/*/meta.json')})"
+fmt = "str"
+text = "0.32.12"
+
+# ------------------------------------------------------------------ §3.10 Experiment 2 sketch
+[n.sketch_n_sims]
+file = "exp2-sketch.json"
+expr = "d['params']['n_sims']"
+fmt = ","
+text = "2,000"
+
+[n.sketch_cells]
+file = "exp2-sketch.json"
+expr = "len(d['rows']) if len(d['rows']) == len({(r['shape'], r['noise'], r['R']) for r in d['rows']}) else -1"
+fmt = ","
+text = "1,056"
+
+[n.sketch_shapes]
+file = "exp2-sketch.json"
+expr = "len({r['shape'] for r in d['rows']})"
+fmt = "d"
+text = "22"
+
+[n.sketch_noise_types]
+file = "exp2-sketch.json"
+expr = "len({r['noise'] for r in d['rows']})"
+fmt = "d"
+text = "12"
+
+[n.sketch_R_grid]
+file = "exp2-sketch.json"
+expr = "', '.join(str(x) for x in d['params']['r_grid'][:-1]) + ' and ' + str(d['params']['r_grid'][-1])"
+fmt = "str"
+text = "24, 72, 138 and 204"
+
+[n.sketch_false_name_max]
+file = "exp2-sketch.json"
+expr = "max(r['false_establish'] for r in d['rows'])"
+fmt = "d"
+text = "2"
+
+[n.sketch_false_name_mcse]
+file = "exp2-sketch.json"
+expr = "mcse(max(r['false_establish'] for r in d['rows']) / d['params']['n_sims'], d['params']['n_sims'])"
+fmt = ".4f"
+text = "0.0007"
+
+[n.sketch_false_name_upper]
+# recorded one-sided 95% Clopper-Pearson upper bound; recomputed here and required to agree
+file = "exp2-sketch.json"
+expr = "(lambda u, k: u if abs(u - cp_upper(k, d['params']['n_sims'])) < 1e-6 else -1)(max(r['false_establish_upper95'] for r in d['rows']), max(r['false_establish'] for r in d['rows']))"
+fmt = ".4f"
+text = "0.0031"
+
+[n.sketch_false_neg_max]
+file = "exp2-sketch.json"
+expr = "max(r['false_negative'] for r in d['rows'])"
+fmt = "d"
+text = "0"
+
+[n.sketch_false_neg_upper]
+file = "exp2-sketch.json"
+expr = "(lambda u: u if abs(u - cp_upper(0, d['params']['n_sims'])) < 1e-6 else -1)(max(r['false_negative_upper95'] for r in d['rows']))"
+fmt = ".4f"
+text = "0.0015"
+
+[n.sketch_R_main]
+file = "exp2-verdict.json"
+expr = "d['R']"
+fmt = "d"
+text = "204"
+
+[n.sketch_equal_P2_min]
+file = "exp2-sketch.json"
+expr = "min(r['P2'] for r in d['rows'] if r['shape'] == 'all_equal_p0' and r['R'] == load('exp2-verdict.json')['R'])"
+fmt = ".4f"
+text = "0.9955"
+
+[n.sketch_equal_P2_max]
+file = "exp2-sketch.json"
+expr = "max(r['P2'] for r in d['rows'] if r['shape'] == 'all_equal_p0' and r['R'] == load('exp2-verdict.json')['R'])"
+fmt = ".3f"
+text = "1.000"
+
+[n.sketch_boundary_P3_min]
+file = "exp2-sketch.json"
+expr = "min(r['P3'] for r in d['rows'] if r['shape'] == 'one_diff_boundary' and r['R'] == load('exp2-verdict.json')['R'])"
+fmt = ".4f"
+text = "0.9995"
+
+[n.inject_n_sims]
+file = "exp2-pilot-gate.json"
+expr = "d['n_sims']"
+fmt = ","
+text = "2,000"
+
+[n.inject_p2]
+file = "exp2-verdict.json"
+expr = "d['p_negative_at_R']"
+fmt = ".2f"
+text = "0.84"
+
+[n.inject_p2_exact]
+file = "exp2-verdict.json"
+expr = "d['p_negative_at_R']"
+fmt = ".4f"
+text = "0.8375"
+
+[n.inject_p2_mcse]
+file = "exp2-verdict.json"
+expr = "mcse(d['p_negative_at_R'], load('exp2-pilot-gate.json')['n_sims'])"
+fmt = ".3f"
+text = "0.008"
+
+# ------------------------------------------------------------------ allowed digits that are not results
+[allow]
+tokens = [
+  "95%",   # one-sided 95% Clopper-Pearson: the level of the bound, a method constant
+]
+patterns = [
+  '\$\$[\s\S]*?\$\$',                     # display math
+  '\$[^$\n]+\$',                          # inline math
+  '(?m)^#+ [\d.]+',                       # section numbers in headings
+  '§\d+(?:\.\d+)*',                       # cross references
+  'Experiments? [12]\b',                  # experiment names
+  '\bqwen3:[\w.-]+|\bllama3\.1:\w+|\bgemma2:\w+',   # model names
+  '\bv[23]\b',                            # task names
+  '\(Q[12]\)',                            # conditions of Waudby-Smith and Ramdas
+  'outcomes? \([123]\)|\([123]\) [a-z]',  # outcome labels
+]

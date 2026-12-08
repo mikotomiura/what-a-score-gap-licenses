@@ -1,0 +1,43 @@
+# What a score gap licenses
+
+*Paired controls for comparing small open models on context-record tasks* (draft)
+
+This repository holds the manuscript (`manuscript/main.md`, in progress) and the records its numbers
+come from. Two pre-registered experiments compare six open models of up to 14B parameters on
+synthetic tasks that place a table of records in the context and ask for one option. Each task is
+built from pairs of arms that differ only in the attribute that decides the answer, so that a stated
+set of policies that do not read the attribute scores zero. The manuscript reports which model-pair
+score differences meet the pre-registered decision rule, what those differences do and do not
+license, and what to report beside a comparison when position and recency are confounded.
+
+## Checking the numbers
+
+Every number in `manuscript/main.md` is listed in `manuscript/numbers.toml` with the expression
+that computes it from a file in `data/raw/`. The check uses only the Python standard library
+(Python 3.11 or later):
+
+```
+python analysis/scripts/check_numbers.py
+```
+
+It fails when a ledger value no longer follows from its record, when a ledger text is missing from
+the manuscript, or when the manuscript contains a numeral that is not in the ledger. The mutation
+tests in `analysis/tests/` show that each of these failures is detected:
+
+```
+uv run --no-project --with pytest python -m pytest -q analysis/tests
+```
+
+## Layout
+
+- `manuscript/` — the manuscript and the number ledger.
+- `data/raw/` — byte-identical copies of the decision records, the post hoc sensitivity records,
+  the pre-registration simulations and each run's metadata; provenance and SHA-256 in `data/data.md`.
+- `analysis/` — the number check and its tests.
+
+## Licence
+
+- Code (`analysis/`): Apache-2.0 OR MIT (`LICENSE`, `LICENSE-MIT`).
+- Manuscript (`manuscript/`) and data (`data/`): CC-BY-4.0 (`LICENSE-CC-BY-4.0.txt`).
+  The run metadata in `data/raw/meta/` includes the chat templates of third-party models; the terms
+  for redistributing them are being checked before this repository is made public.

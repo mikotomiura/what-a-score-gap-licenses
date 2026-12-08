@@ -1,0 +1,2 @@
+# The copies in data/raw are pinned by SHA-256 (data/data.md); keep their bytes as they are.
+data/raw/** -text

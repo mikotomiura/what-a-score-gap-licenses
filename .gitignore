@@ -1,0 +1,12 @@
+# This repository will become public. Nothing from the author's private working tree belongs in it.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+.env
+.idea/
+.DS_Store
+Thumbs.db
