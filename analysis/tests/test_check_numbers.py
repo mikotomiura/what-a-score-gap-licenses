@@ -160,3 +160,22 @@ def test_word_for_a_count_altered_in_text(tree: Path, capsys: pytest.CaptureFixt
     code, out = run(tree, capsys)
     assert code == 1
     assert "[UNUSED] e2_sens" in out
+
+
+def test_unsourced_number_in_related_work(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # §2 is prose like the rest: a number quoted there without a ledger or allow entry fails
+    replace_once(
+        tree / "main.md",
+        b"review the construct validity of LLM benchmarks in 445 articles",
+        b"review the construct validity of LLM benchmarks in 446 articles",
+    )
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "'446'" in out
+
+
+def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # bibliographic numbers in the reference list are checked by check_refs.py, not here
+    replace_once(tree / "main.md", b"58(301), 13\xe2\x80\x9330, 1963", b"58(302), 13\xe2\x80\x9331, 1964")
+    code, out = run(tree, capsys)
+    assert code == 0, out

@@ -1049,6 +1049,15 @@ rows = '''
 [allow]
 tokens = [
   "95%",   # one-sided 95% Clopper-Pearson: the level of the bound, a method constant
+  # §2: numbers quoted from the cited papers (checked against their text; see
+  # the verification record kept with the central bibliography), and the date of the search.
+  "December 2026",                                            # date of the literature search
+  "39 models from 1B to 2.5T parameters",                     # [83] "39 LLMs spanning 1B to 2.5T parameters"
+  "the 7B Llama-2 models",                                    # [78] "the 7B Llama-2 models are solely recency biased"
+  "approximately 13% to 75%",                                 # [79] "approximately 13% to 75%"
+  "Qwen3 from 1.7B to 14B, gemma-2-9b and Llama-3-8B",        # [109] model list (Qwen3-1.7B ... Qwen3-14B, gemma-2-9b-it, Meta-Llama-3-8B-Instruct)
+  "the 4–20B class",                                          # [98] "mainly 4–20B-class quantized deployments"
+  "445 articles",                                             # [103] "a systematic review of 445 articles"
 ]
 patterns = [
   '\$\$[\s\S]*?\$\$',                     # display math
@@ -1065,4 +1074,5 @@ patterns = [
   '\*?Tables? \d+\b',                     # table labels
   '\b14B\b',                             # the registered size bound of the population
   '\b(?:1\.7|4|8|14)b\b',               # qwen3 sizes as labels (table legends)
+  '\[\d+(?:, \d+)*\](?:–\[\d+\])?',      # citations (checked by check_refs.py)
 ]

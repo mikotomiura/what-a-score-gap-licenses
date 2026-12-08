@@ -9,7 +9,7 @@ primary file in ``data/raw/`` and to the exact text the manuscript prints. This 
 3. for each table entry ``[t.<name>]``, evaluates the expression into rows of cells and
    requires the body of the Markdown table that follows ``<!-- table: <name> -->`` in the
    manuscript to equal them cell by cell (row count included);
-4. removes every checked table body, every ledger text and every allowed token from the
+4. removes every checked table body, the reference list, every ledger text and every allowed token from the
    manuscript and fails on any numeral left over, so that a number cannot enter the text
    without a source.
 
@@ -290,6 +290,11 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"[UNUSED] {key}: {entry['text']!r} does not occur in the manuscript")
     table_problems, spans = check_tables(ledger, text, args.data_root)
     problems += table_problems
+    # The reference list holds bibliographic numbers (years, pages, identifiers); it is checked
+    # against the central bibliography by check_refs.py, not here.
+    refs = re.search(r"(?m)^## References\s*$", text)
+    if refs:
+        spans.append((refs.start(), len(text)))
     problems += residual_numerals(blank(text, spans), ledger)
 
     for p in problems:
