@@ -1106,9 +1106,112 @@ expr = "'Of the ' + str(sum(len(d['experiment1_stage2'][b]['named']) for b in ('
 fmt = "str"
 text = "Of the 28 named pairs, only one passes both"
 
+# ------------------------------------------------------------------ §4.7 standard analysis (post hoc, DV-6)
+[n.std_table_caption]
+file = "comparison.json"
+expr = "(lambda N: 'out of ' + str(N[0]) + ' model pairs per task' if len(set(N)) == 1 else 'other')([len(d['experiment1_stage2'][b]['pairs']) for b in ('v2', 'v3', 'O_time')])"
+fmt = "str"
+text = "out of 15 model pairs per task"
+
+[n.std_anchor_reports]
+file = "comparison.json"
+expr = "'The anchor reports ' + str(sum(d['experiment1_stage2'][b]['steps']['L1']['n'] for b in ('v2', 'v3', 'O_time'))) + ' of the ' + str(sum(len(d['experiment1_stage2'][b]['pairs']) for b in ('v2', 'v3', 'O_time'))) + ' model pairs, and the procedure names ' + str(sum(d['experiment1_stage2'][b]['steps']['Ld']['n'] for b in ('v2', 'v3', 'O_time')))"
+fmt = "str"
+text = "The anchor reports 42 of the 45 model pairs, and the procedure names 28"
+
+[n.std_not_named]
+# pairs reported by the anchor (L1) that are not among the named pairs (Ld), over the three tasks
+file = "comparison.json"
+expr = "'The ' + str(sum(len([p for p in d['experiment1_stage2'][b]['steps']['L1']['pairs'] if p not in d['experiment1_stage2'][b]['steps']['Ld']['pairs']]) for b in ('v2', 'v3', 'O_time'))) + ' pairs that the anchor reports and the procedure does not name'"
+fmt = "str"
+text = "The 14 pairs that the anchor reports and the procedure does not name"
+
+[n.std_units_range]
+file = "comparison.json"
+expr = "'with ' + f(min(d['experiment1_stage2'][b]['n_units'] for b in ('v2', 'v3', 'O_time')), ',') + ' to ' + f(max(d['experiment1_stage2'][b]['n_units'] for b in ('v2', 'v3', 'O_time')), ',') + ' units per model'"
+fmt = "str"
+text = "with 1,656 to 2,400 units per model"
+
+[n.std_v3_policy]
+# every v3 pair reported by the anchor is on the task whose registered policy pairs exceed delta_min
+file = "comparison.json"
+expr = "('all ' + str(d['experiment1_stage2']['v3']['steps']['L1']['n']) + ' of its v3 pairs') if d['experiment1_stage2']['v3']['policy_pairs_over_delta_min'] > 0 else 'other'"
+fmt = "str"
+text = "all 14 of its v3 pairs"
+
+[n.std_v3_8b_llama]
+file = "comparison.json"
+expr = "(lambda p: 'an accuracy difference of ' + f(p['acc_diff'], '+.3f') + ' and a $C$ difference of ' + f(p['C_diff'], '+.3f') + ' ($q$ difference ' + f(p['q_diff'], '+.3f') + ')' if (p['L1'], p['La']) == (0, -1) else 'other')([x for x in d['experiment1_stage2']['v3']['pairs'] if x['pair'] == ['qwen3:8b', 'llama3.1:8b']][0])"
+fmt = "str"
+text = "an accuracy difference of +0.011 and a $C$ difference of −0.125 ($q$ difference +0.148)"
+
+[t.std_ladder]
+file = "comparison.json"
+rows = '''
+[[s, desc] + [str(d['experiment1_stage2'][b]['steps'][s]['n']) for b in ('v2', 'v3', 'O_time')] + [str(sum(d['experiment1_stage2'][b]['steps'][s]['n'] for b in ('v2', 'v3', 'O_time')))]
+ for s, desc in [
+   ('L0', 'Accuracy; outputs independent, no pairing; two-sided $z$, no correction'),
+   ('L1', 'Anchor: accuracy; paired, clustered by replicate; two-sided $z$, Holm'),
+   ('La', 'As the anchor, with $C$'),
+   ('Lb', '$C$; one-sided, null at $\\Delta_{min}$; clustered; Holm'),
+   ('Lc', '$C$; betting bound over independent units at $\\alpha/K$'),
+   ('Ld', 'As above, with the split-half check (named pairs)'),
+ ]]
+'''
+
+# ------------------------------------------------------------------ §5.10 one order (post hoc, DV-6)
+[n.std_e2_holm]
+file = "comparison.json"
+expr = "'with Holm over the ' + str(len(d['experiment2_stage3']['pairs'])) + ' pairs of each quantity'"
+fmt = "str"
+text = "with Holm over the 15 pairs of each quantity"
+
+[n.std_e2_C_counts]
+file = "comparison.json"
+expr = "(lambda x: 'the anchor reports all ' + str(x['C_al']['n_reported']) + ' pairs in the aligned order and ' + str(x['C_anti']['n_reported']) + ' in the' if x['C_al']['n_reported'] == len(x['pairs']) else 'other')(d['experiment2_stage3'])"
+fmt = "str"
+text = "the anchor reports all 15 pairs in the aligned order and 13 in the"
+
+[n.std_e2_C_opposite]
+file = "comparison.json"
+expr = "'and for ' + str(len(d['experiment2_stage3']['C_orders']['reported_opposite_directions'])) + ' pairs it reports a difference in both orders'"
+fmt = "str"
+text = "and for 10 pairs it reports a difference in both orders"
+
+[n.std_e2_example]
+file = "comparison.json"
+expr = "(lambda p: '(' + f(p['C_al'], '+.3f') + ' aligned, ' + f(p['C_anti'], '+.3f') if 'qwen3:14b - llama3.1:8b' in d['experiment2_stage3']['C_orders']['reported_opposite_directions'] else 'other')([x for x in d['experiment2_stage3']['pairs'] if x['pair'] == ['qwen3:14b', 'llama3.1:8b']][0])"
+fmt = "str"
+text = "(+0.682 aligned, −0.239"
+
+[n.std_e2_acc_counts]
+file = "comparison.json"
+expr = "(lambda x: 'the corresponding counts are ' + str(x['acc_al']['n_reported']) + ', ' + str(x['acc_anti']['n_reported']) + ' and ' + word(len(x['acc_orders']['reported_opposite_directions'])))(d['experiment2_stage3'])"
+fmt = "str"
+text = "the corresponding counts are 14, 13 and six"
+
+[n.std_e2_P]
+file = "comparison.json"
+expr = "(lambda x, named: 'the anchor reports ' + str(x['C_P']['n_reported']) + ' pairs, which contain all ' + str(len(named)) + ' named pairs and ' + word(len(x['C_P_reported_vs_named']['reported_not_named'])) + ' more' if not x['C_P_reported_vs_named']['named_not_reported'] else 'other')(d['experiment2_stage3'], d['experiment2_stage3']['named_P'])"
+fmt = "str"
+text = "the anchor reports 13 pairs, which contain all 11 named pairs and two more"
+
+[n.std_e2_P_extra]
+file = "comparison.json"
+expr = "'; '.join(short(k.split(' - ')[0]) + ' − ' + short(k.split(' - ')[1]) + ', ' + f([x for x in d['experiment2_stage3']['pairs'] if ' - '.join(x['pair']) == k][0]['C_P'], '+.3f') for k in d['experiment2_stage3']['C_P_reported_vs_named']['reported_not_named'])"
+fmt = "str"
+text = "qwen3:4b − qwen3:8b, −0.064; qwen3:8b − gemma2:9b, +0.054"
+
+[n.intro_std_one_order]
+file = "comparison.json"
+expr = "str(len(d['experiment2_stage3']['C_orders']['reported_opposite_directions'])) + ' of the ' + str(len(d['experiment2_stage3']['pairs'])) + ' model pairs are reported by $C$ in opposite directions'"
+fmt = "str"
+text = "10 of the 15 model pairs are reported by $C$ in opposite directions"
+
 [allow]
 tokens = [
   "95%",   # one-sided 95% Clopper-Pearson: the level of the bound, a method constant
+  "CR1",   # §4.7: name of the small-sample form of the clustered standard error, a method name
   # §2: numbers quoted from the cited papers (checked against their text; see
   # the verification record kept with the central bibliography), and the date of the search.
   "December 2026",                                            # date of the literature search
