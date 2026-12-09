@@ -200,7 +200,7 @@ def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture
         (b"with 28 named pairs; the fourth", b"with 12 named pairs; the fourth", "abstract_e1_named"),
         (b"Of the 28 named pairs, only one", b"Of the 12 named pairs, only one", "intro_both_checks"),
         (b"of 6.1\xe2\x80\x9313.3 (a post hoc", b"of 6.1\xe2\x80\x9312 (a post hoc", "intro_deff_v2"),
-        (b"three of the four tasks", b"two of the four tasks", "intro_tasks_established"),
+        (b"Three of the four tasks", b"Two of the four tasks", "intro_tasks_established"),
     ],
 )
 def test_count_repeated_in_abstract_and_introduction(

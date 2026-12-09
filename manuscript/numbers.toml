@@ -1050,9 +1050,9 @@ rows = '''
 [n.intro_tasks_established]
 # three of the four registered tasks reached outcome (1); the fourth (G) has no verdict (stopped by the pilot gate)
 file = "exp1-verdict.json"
-expr = "word(len(d['established_batteries'])) + ' of the ' + word(len(d['batteries'])) + ' tasks' if all(d['batteries'][b]['verdict'] == 'ESTABLISHED' for b in d['established_batteries']) and [b for b in d['batteries'] if b not in d['established_batteries']] == ['G'] and d['batteries']['G']['verdict'] is None else 'other'"
+expr = "word(len(d['established_batteries'])).capitalize() + ' of the ' + word(len(d['batteries'])) + ' tasks' if all(d['batteries'][b]['verdict'] == 'ESTABLISHED' for b in d['established_batteries']) and [b for b in d['batteries'] if b not in d['established_batteries']] == ['G'] and d['batteries']['G']['verdict'] is None else 'other'"
 fmt = "str"
-text = "three of the four tasks"
+text = "Three of the four tasks"
 
 [n.intro_v2_rep_none]
 file = "sensitivity.json"
