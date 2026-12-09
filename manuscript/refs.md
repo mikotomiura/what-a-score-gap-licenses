@@ -70,3 +70,8 @@ paper in §2 is listed, with the sentence it comes from, in the `[allow]` tokens
 | [111] | Brittleness of single-prompt evaluation; multi-prompt evaluation | §2.8 |
 | [112] | HELM: controlling the adaptation of an LM to a scenario | §2.8 |
 | [113] | BetterBench: how scores should and should not be interpreted or used; floors and ceilings | §2.8 |
+| [114] | A Bayesian hierarchical comparison of two classifiers with a region of practical equivalence, whose conclusions are compared with the signed-rank test on the same cases; a precedent for §4.7 and §5.10 | §2.3 |
+| [115] | Omnibus tests are not appropriate for comparing classifiers over diverse data sets; confidence curves | §2.3 |
+| [116] | Simultaneous lower confidence bounds after selection, with a maxT-type correction, compared by coverage with Wald, Wilson and Clopper–Pearson bounds; a precedent for §4.7 and §5.10 | §2.3 |
+| [117] | Resolving power: the ability of a metric to distinguish classifiers of similar quality | §2.3 |
+| [118] | Meaning-preserving rewriting of the numbers in math word problems degrades general-purpose models more than math-oriented ones | §2.2 |
