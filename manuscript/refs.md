@@ -24,6 +24,7 @@ paper in §2 is listed, with the sentence it comes from, in the `[allow]` tokens
 | [45] | Meaning-preserving format changes move accuracy, and the effect correlates only weakly between models | §2.2 |
 | [46] | Prior bias towards option identifiers; its estimation and removal (PriDe). Also an instance of the balancing property of averaging over permutations | §2.2 |
 | [48] | Choosing a significance test for an NLP comparison | §2.3 |
+| [49] | The ADEMP structure for reporting simulation studies | Appendix F.4 |
 | [61] | Equivalence testing tutorial: bounds fixed in advance | §2.4 |
 | [65] | Paired differences, clustered standard errors, power analysis; do not lower the temperature. The recommendations this paper applies inside a pre-registered decision | §2.3 |
 | [67] | Lessons on reproducible evaluation of language models | §2.8 |

@@ -193,20 +193,18 @@ def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture
         (b"changed 11 model", b"changed 12 model", "abs_e2"),
         (b"three of four tasks gave 28 named pairs", b"three of four tasks gave 12 named pairs", "abs_ladder"),
         (b"and 10 also the worst", b"and 12 also the worst", "abs_ladder"),
-        (b"none of the 10 keeps a", b"none of the 12 keeps a", "abs_none"),
         (
             b"In Experiment 1, 28 pairs were named (",
             b"In Experiment 1, 12 pairs were named (",
             "intro_ladder",
         ),
         (b"of the 16 pairs that thus pass step 2", b"of the 12 pairs that thus pass step 2", "intro_ladder2"),
-        (b"None of these 10 keeps", b"None of these 12 keeps", "intro_none"),
         (b"the 16 named pairs of these two tasks pass step 2", b"the 12 named pairs of these two tasks pass step 2", "e1_step2"),
         (b"The count of 16 is inherited", b"The count of 12 is inherited", "e1_step2"),
         (b"condition holds for 18 pairs", b"condition holds for 12 pairs", "e1_step3"),
-        (b"none of these 10 reaches step 4", b"none of these 12 reaches step 4", "fig2_caption2"),
-        (b"Of the 10 pairs at step 3", b"Of the 12 pairs at step 3", "e1_step4"),
-        (b"recommendations reports 42 pairs", b"recommendations reports 12 pairs", "disc_anchor"),
+        (b"so for 10 pairs the direction", b"so for 12 pairs the direction", "e1_step3_ladder"),
+        (b"in exactly the 11 named pairs", b"in exactly the 12 named pairs", "e2_enlarge"),
+        (b"All 29 O_time policies", b"All 12 O_time policies", "covered_counts"),
     ],
 )
 def test_count_repeated_in_abstract_and_introduction(
@@ -254,14 +252,9 @@ def test_ladder_count_follows_the_posthoc_primary(tree: Path, capsys: pytest.Cap
     assert code == 1
     for key in (
         "abs_ladder",
-        "abs_none",
         "intro_ladder2",
-        "intro_none",
         "e1_step3_ladder",
-        "e1_step4",
         "fig2_caption",
-        "fig2_caption2",
-        "disc_measured",
     ):
         assert f"[MISMATCH] {key}:" in out
 
@@ -291,3 +284,28 @@ def test_policy_P_range_and_mutation_counts_follow_their_primaries(
     assert code == 1
     for key in ("e2_policy_range", "mutation_e1"):
         assert f"[MISMATCH] {key}:" in out
+
+
+def test_covered_policies_must_score_zero(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # Table A1 and section 4.3 say that the theorem of Appendix B covers every registered O_time policy; a covered
+    # policy with a nonzero score in the registered check must reach both the count and the "Covered" column
+    raw = tree / "raw" / "exp1-policies.json"
+    replace_once(
+        raw,
+        b'"bigger_digit_if_later[first]": {\n          "C": 0.0',
+        b'"bigger_digit_if_later[first]": {\n          "C": 0.05',
+    )
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[MISMATCH] covered_counts:" in out
+    assert "[TABLE] policy_families row" in out
+
+
+def test_enlargement_follows_the_model_scores(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # section 5.2 says the aligned difference exceeds the T difference in absolute value in exactly the named pairs;
+    # moving one model's aligned score so that an unnamed pair also grows must break the sentence
+    # (llama3.1:8b 0.041 -> 0.200 makes llama3.1:8b - qwen3:1.7b, which is not named, grow beyond its T difference)
+    replace_once(tree / "raw" / "exp2-verdict.json", b'"C_al": 0.04064542483660131', b'"C_al": 0.2')
+    code, out = run(tree, capsys)
+    assert code == 1
+    assert "[MISMATCH] e2_enlarge:" in out

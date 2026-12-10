@@ -116,25 +116,24 @@ def figure1() -> None:
     )
     arrow(1.0 + w0 + 0.6, top + h0 / 2, 57.0 - 0.6, top + h0 / 2)
 
-    # bottom: the ladder
-    w, h, y = 24.0, 23.0, 1.0
-    xs = (1.0, 27.7, 54.4, 81.1)
+    # bottom: the ladder (three registered checks; the replicate-mean bound is a planning check, §4.4)
+    w, h, y = 32.5, 23.0, 1.0
+    xs = (1.0, 37.25, 73.5)
     steps = [
-        ("1  Named", f"Score difference\n(registered rule).\n\nExperiment 1: {s1['named']}\nExperiment 2: {s2['named']}", BLUE),
+        (
+            "1  Named",
+            f"Licenses: a score difference.\nThe pre-registered rule\nnames the pair.\n\nExp. 1: {s1['named']}   Exp. 2: {s2['named']}",
+            BLUE,
+        ),
         (
             "2  No policy pair",
-            f"Per task: no registered\npair of policies produces\nthe same sign above the\nsmallest difference.\nExp. 1: {s1['no_policy_pair']}   Exp. 2: {s2['no_policy_pair']}",
+            f"Licenses: no explanation by\na registered policy pair. Per\ntask, settled before any run.\n\nExp. 1: {s1['no_policy_pair']}   Exp. 2: {s2['no_policy_pair']}",
             ORANGE,
         ),
         (
             "3  Worst case",
-            f"Still named when answers\nnaming neither option take\nworst values (registered).\n$r$: share of the target.\nExp. 1: {s1['worst_case']}",
+            f"Licenses: the direction of the\ndifference in $r$ (share of the\ntarget). Still named when other\nanswers take worst values.\nExp. 1: {s1['worst_case']}   Exp. 2: {s2['worst_case']}",
             AQUA,
-        ),
-        (
-            "4  Replicate means",
-            f"Bound over replicate\nmeans also reaches it\n(description; limited by\nthe interval and $R$).\nExp. 1: {s1['replicate']}",
-            INK2,
         ),
     ]
     for x, (head, body, edge) in zip(xs, steps, strict=True):
@@ -146,55 +145,39 @@ def figure1() -> None:
     ax.plot([ex, ex, xs[0] + w / 2], [top - 0.8, ey, ey], color=INK2, linewidth=1.0)
     arrow(xs[0] + w / 2, ey, xs[0] + w / 2, y + h + 0.9)
     ax.text(
-        xs[1], ey - 3.6, "What a named pair licenses: each step keeps the pairs that pass it", fontsize=7.6, color=INK2
+        xs[1],
+        ey - 3.6,
+        "Each registered check keeps the pairs that pass it",
+        fontsize=7.6,
+        color=INK2,
     )
     save(fig, "fig1")
 
 
 # ---------------------------------------------------------------------------------------------- Figure 2
 def figure2() -> None:
-    """Experiment 1: the step each named pair reaches, with its registered and replicate-mean bounds."""
+    """Experiment 1: the step each named pair reaches, with its registered lower bound."""
     d = load("exp1-verdict.json")
     sens = load("sensitivity.json")["experiment1_stage2"]
-    ceil = load("posthoc.json")["replicate_ceiling"]["experiment1"]
     dmin = d["delta_min"]
-    rows = []  # (task, label, unit bound, replicate bound, ceiling, step reached)
+    rows = []  # (task, label, unit bound, step reached)
     for b in ("v2", "v3", "O_time"):
         bat = d["batteries"][b]
-        for n, sn, cn in zip(bat["named"], sens[b]["named"], ceil[b]["named"], strict=True):
-            assert n["pair"] == sn["pair"] == cn["pair"]
-            rep = (
-                bat["replicate_lower_bounds"][" - ".join(n["pair"])]
-                if "replicate_lower_bounds" in bat
-                else sn["lower_bound_replicate"]
-            )
+        for n, sn in zip(bat["named"], sens[b]["named"], strict=True):
+            assert n["pair"] == sn["pair"]
             step = 1 if n["fixture_pairs"] else (3 if n["sensitivity_ok"] else 2)
-            if step == 3 and rep >= dmin:
-                step = 4
-            rows.append(
-                (
-                    b,
-                    f"{abbr(n['pair'][0])} − {abbr(n['pair'][1])}",
-                    n["lower_bound"],
-                    rep,
-                    cn["replicate_lower_bound_if_constant"],
-                    step,
-                )
-            )
+            rows.append((b, f"{abbr(n['pair'][0])} − {abbr(n['pair'][1])}", n["lower_bound"], step))
     assert len(rows) == 28
-    colour = {1: ORANGE, 2: BLUE, 3: AQUA, 4: INK}
+    colour = {1: ORANGE, 2: BLUE, 3: AQUA}
 
     fig, ax = plt.subplots(figsize=(6.6, 7.8))
     y, ticks, labels, seps = 0, [], [], []
     for task in ("v2", "v3", "O_time"):
         sub = [r for r in rows if r[0] == task]
         sub.sort(key=lambda r: r[2])
-        for _, lab, unit, rep, cl, step in sub:
-            col = colour[step]
-            ax.plot([rep, unit], [y, y], color=GRID, linewidth=1.2, zorder=1)
-            ax.scatter(unit, y, s=34, color=col, zorder=3, edgecolors="white", linewidths=1.0)
-            ax.scatter(rep, y, s=34, facecolors="white", edgecolors=col, linewidths=1.5, zorder=3)
-            ax.scatter(cl, y, s=22, marker="|", color=INK, linewidths=1.2, zorder=4)
+        for _, lab, unit, step in sub:
+            ax.plot([0, unit], [y, y], color=GRID, linewidth=1.2, zorder=1)
+            ax.scatter(unit, y, s=34, color=colour[step], zorder=3, edgecolors="white", linewidths=1.0)
             ticks.append(y)
             labels.append(f"{task}  {lab}  (step {step})")
             y += 1
@@ -214,21 +197,9 @@ def figure2() -> None:
         Line2D([], [], marker="o", linestyle="", color=ORANGE, markersize=6, label="stops at step 1 (a policy pair produces it)"),
         Line2D([], [], marker="o", linestyle="", color=BLUE, markersize=6, label="stops at step 2"),
         Line2D([], [], marker="o", linestyle="", color=AQUA, markersize=6, label="reaches step 3"),
-        Line2D([], [], marker="o", linestyle="", color=INK2, markersize=6, label="registered bound (units)"),
-        Line2D(
-            [],
-            [],
-            marker="o",
-            linestyle="",
-            markerfacecolor="white",
-            markeredgecolor=INK2,
-            markersize=6,
-            label="bound over replicate means",
-        ),
-        Line2D([], [], marker="|", linestyle="", color=INK, markersize=7, label="its ceiling (no spread)"),
     ]
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, frameon=False, fontsize=7.3)
-    assert sum(r[5] == 3 for r in rows) == load("posthoc.json")["delta_min_sweep"]["0.10"]["steps_experiment1"]["worst_case"]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, frameon=False, fontsize=7.3)
+    assert sum(r[3] == 3 for r in rows) == load("posthoc.json")["delta_min_sweep"]["0.10"]["steps_experiment1"]["worst_case"]
     save(fig, "fig2")
 
 
