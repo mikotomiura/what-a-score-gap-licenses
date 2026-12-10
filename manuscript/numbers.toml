@@ -1119,6 +1119,13 @@ expr = "'The anchor reports ' + str(sum(d['experiment1_stage2'][b]['steps']['L1'
 fmt = "str"
 text = "The anchor reports 42 of the 45 model pairs, and the procedure names 28"
 
+[n.std_anchor_intro]
+# §1 conclusion 1: the same counts as the §4.7 sentence, with the phrase of this location (DM-16)
+file = "comparison.json"
+expr = "'reports ' + str(sum(d['experiment1_stage2'][b]['steps']['L1']['n'] for b in ('v2', 'v3', 'O_time'))) + ' of the ' + str(sum(len(d['experiment1_stage2'][b]['pairs']) for b in ('v2', 'v3', 'O_time'))) + ' model pairs of Experiment 1 as different, where the procedure names ' + str(sum(d['experiment1_stage2'][b]['steps']['Ld']['n'] for b in ('v2', 'v3', 'O_time')))"
+fmt = "str"
+text = "reports 42 of the 45 model pairs of Experiment 1 as different, where the procedure names 28"
+
 [n.std_not_named]
 # pairs reported by the anchor (L1) that are not among the named pairs (Ld), over the three tasks
 file = "comparison.json"
@@ -1221,6 +1228,10 @@ tokens = [
   "Qwen3 from 1.7B to 14B, gemma-2-9b and Llama-3-8B",        # [109] model list (Qwen3-1.7B ... Qwen3-14B, gemma-2-9b-it, Meta-Llama-3-8B-Instruct)
   "the 4–20B class",                                          # [98] "mainly 4–20B-class quantized deployments"
   "445 articles",                                             # [103] "a systematic review of 445 articles"
+  # §7: names of licences and of a hash function, not quantities.
+  "Apache-2.0",
+  "CC-BY-4.0",
+  "SHA-256",
 ]
 patterns = [
   '\$\$[\s\S]*?\$\$',                     # display math

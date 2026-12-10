@@ -54,7 +54,7 @@ paper in §2 is listed, with the sentence it comes from, in the `[allow]` tokens
 | [95] | Hypothesis-only baselines (*abstract only*) | §2.5 |
 | [96] | Annotation artefacts: labels predictable from the hypothesis alone (*abstract only*) | §2.5 |
 | [97] | HANS: examples on which heuristics fail (*abstract only*) | §2.5 |
-| [98] | Mirrored pairs, an order-only control and a frozen protocol on open-weight families; the closest precedent for the order control | §2.2, §2.5 |
+| [98] | Mirrored pairs, an order-only control and a frozen protocol on open-weight families; the closest precedent for the order control | §1, §2.2, §2.5 |
 | [99] | Two-phase pre-registered label validation of minimal-pair benchmarks (*abstract only*) | §2.5 |
 | [100] | A public repository with minimal pairs, a pre-registered hypothesis-only baseline and a frozen decision rule; not peer reviewed. Read at commit ca9ed80f | §2.5 |
 | [101] | The four levels of measurement, cited only as the source of the framework of [104] (*not read*) | §2.6 |
@@ -65,13 +65,13 @@ paper in §2 is listed, with the sentence it comes from, in the `[allow]` tokens
 | [106] | TRAM | §2.7 |
 | [107] | TimeBench | §2.7 |
 | [108] | TempReason | §2.7 |
-| [109] | Recency crossed with presentation order in models that include Qwen3 1.7B–14B, gemma-2-9b and Llama-3-8B; the closest precedent for Experiment 2, and the bound on its novelty | §2.1, §2.2, §2.5, §2.7 |
+| [109] | Recency crossed with presentation order in models that include Qwen3 1.7B–14B, gemma-2-9b and Llama-3-8B; the closest precedent for Experiment 2, and the bound on its novelty | §1, §2.1, §2.2, §2.5, §2.7 |
 | [110] | Chronological ordering of known facts | §2.7 |
 | [111] | Brittleness of single-prompt evaluation; multi-prompt evaluation | §2.8 |
 | [112] | HELM: controlling the adaptation of an LM to a scenario | §2.8 |
 | [113] | BetterBench: how scores should and should not be interpreted or used; floors and ceilings | §2.8 |
-| [114] | A Bayesian hierarchical comparison of two classifiers with a region of practical equivalence, whose conclusions are compared with the signed-rank test on the same cases; a precedent for §4.7 and §5.10 | §2.3 |
+| [114] | A Bayesian hierarchical comparison of two classifiers with a region of practical equivalence, whose conclusions are compared with the signed-rank test on the same cases; a precedent for §4.7 and §5.10 | §1, §2.3 |
 | [115] | Omnibus tests are not appropriate for comparing classifiers over diverse data sets; confidence curves | §2.3 |
-| [116] | Simultaneous lower confidence bounds after selection, with a maxT-type correction, compared by coverage with Wald, Wilson and Clopper–Pearson bounds; a precedent for §4.7 and §5.10 | §2.3 |
+| [116] | Simultaneous lower confidence bounds after selection, with a maxT-type correction, compared by coverage with Wald, Wilson and Clopper–Pearson bounds; a precedent for §4.7 and §5.10 | §1, §2.3 |
 | [117] | Resolving power: the ability of a metric to distinguish classifiers of similar quality | §2.3 |
 | [118] | Meaning-preserving rewriting of the numbers in math word problems degrades general-purpose models more than math-oriented ones | §2.2 |
