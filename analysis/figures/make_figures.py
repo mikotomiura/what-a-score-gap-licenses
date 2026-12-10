@@ -103,7 +103,7 @@ def figure1() -> None:
         w0,
         h0,
         "Paired controls",
-        "Two arms show the same records and swap only the\nattribute that fixes the correct option. Per task we\nstate which policies that do not read it score zero.",
+        "Two arms swap the attribute that fixes the correct\noption, so the correct label swaps. Per task we\nstate which policies that do not read it score zero.",
     )
     box(
         57.0,
@@ -123,17 +123,17 @@ def figure1() -> None:
         ("1  Named", f"Score difference\n(registered rule).\n\nExperiment 1: {s1['named']}\nExperiment 2: {s2['named']}", BLUE),
         (
             "2  No policy pair",
-            f"No registered pair of\npolicies gives the same\nsign above the smallest\ndifference.\nExp. 1: {s1['no_policy_pair']}   Exp. 2: {s2['no_policy_pair']}",
+            f"Per task: no registered\npair of policies produces\nthe same sign above the\nsmallest difference.\nExp. 1: {s1['no_policy_pair']}   Exp. 2: {s2['no_policy_pair']}",
             ORANGE,
         ),
         (
             "3  Worst case",
-            f"Still named when outputs\noutside the pair take their\nworst values (registered;\nspeak of $r$ from here).\nExp. 1: {s1['worst_case']}",
+            f"Still named when answers\nnaming neither option take\nworst values (registered).\n$r$: share of the target.\nExp. 1: {s1['worst_case']}",
             AQUA,
         ),
         (
             "4  Replicate means",
-            f"Bound over replicate\nmeans also reaches it\n(post hoc; at these $R$\nset by $R$, not by spread).\nExp. 1: {s1['replicate']}",
+            f"Bound over replicate\nmeans also reaches it\n(description; limited by\nthe interval and $R$).\nExp. 1: {s1['replicate']}",
             INK2,
         ),
     ]
@@ -211,7 +211,7 @@ def figure2() -> None:
     ax.grid(axis="x", color=GRID, linewidth=0.5)
     ax.set_axisbelow(True)
     handles = [
-        Line2D([], [], marker="o", linestyle="", color=ORANGE, markersize=6, label="stops at step 1 (a policy pair gives it)"),
+        Line2D([], [], marker="o", linestyle="", color=ORANGE, markersize=6, label="stops at step 1 (a policy pair produces it)"),
         Line2D([], [], marker="o", linestyle="", color=BLUE, markersize=6, label="stops at step 2"),
         Line2D([], [], marker="o", linestyle="", color=AQUA, markersize=6, label="reaches step 3"),
         Line2D([], [], marker="o", linestyle="", color=INK2, markersize=6, label="registered bound (units)"),

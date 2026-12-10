@@ -190,18 +190,21 @@ def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture
             b"differences of 12 named pairs by more than $",
             "abstract_e2_named",
         ),
-        (
-            b"changed 11 named differences by more than the threshold",
-            b"changed 12 named differences by more than the threshold",
-            "abs_e2",
-        ),
+        (b"changed 11 model", b"changed 12 model", "abs_e2"),
         (b"three of four tasks gave 28 named pairs", b"three of four tasks gave 12 named pairs", "abs_ladder"),
+        (b"and 10 also the worst", b"and 12 also the worst", "abs_ladder"),
+        (b"none of the 10 keeps a", b"none of the 12 keeps a", "abs_none"),
         (
-            b"In Experiment 1, 28 pairs were named, 16 of them",
-            b"In Experiment 1, 28 pairs were named, 12 of them",
+            b"In Experiment 1, 28 pairs were named (",
+            b"In Experiment 1, 12 pairs were named (",
             "intro_ladder",
         ),
-        (b"so 16 pairs pass step 2", b"so 12 pairs pass step 2", "e1_step2"),
+        (b"of the 16 pairs that thus pass step 2", b"of the 12 pairs that thus pass step 2", "intro_ladder2"),
+        (b"None of these 10 keeps", b"None of these 12 keeps", "intro_none"),
+        (b"the 16 named pairs of these two tasks pass step 2", b"the 12 named pairs of these two tasks pass step 2", "e1_step2"),
+        (b"The count of 16 is inherited", b"The count of 12 is inherited", "e1_step2"),
+        (b"condition holds for 18 pairs", b"condition holds for 12 pairs", "e1_step3"),
+        (b"none of these 10 reaches step 4", b"none of these 12 reaches step 4", "fig2_caption2"),
         (b"Of the 10 pairs at step 3", b"Of the 12 pairs at step 3", "e1_step4"),
         (b"recommendations reports 42 pairs", b"recommendations reports 12 pairs", "disc_anchor"),
     ],
@@ -249,5 +252,42 @@ def test_ladder_count_follows_the_posthoc_primary(tree: Path, capsys: pytest.Cap
     replace_once(tree / "raw" / "posthoc.json", b'"worst_case": 10', b'"worst_case": 11')
     code, out = run(tree, capsys)
     assert code == 1
-    for key in ("abs_ladder", "intro_ladder", "e1_step3", "e1_step4", "fig2_caption", "disc_measured"):
-        assert f"[MISMATCH] {key}" in out
+    for key in (
+        "abs_ladder",
+        "abs_none",
+        "intro_ladder2",
+        "intro_none",
+        "e1_step3_ladder",
+        "e1_step4",
+        "fig2_caption",
+        "fig2_caption2",
+        "disc_measured",
+    ):
+        assert f"[MISMATCH] {key}:" in out
+
+
+def test_policy_scores_follow_the_registered_check(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # step 2 is decided per task by the range of the registered policy scores; a nonzero v2 policy and a
+    # changed v3 extreme must both reach the text
+    raw = tree / "raw" / "exp1-policies.json"
+    replace_once(raw, b'"label_prior[asc]": {\n          "C": 0.0', b'"label_prior[asc]": {\n          "C": 0.2')
+    replace_once(raw, b'"C": 0.0640625', b'"C": 0.0740625')
+    code, out = run(tree, capsys)
+    assert code == 1
+    for key in ("e1_no_policy_v2_otime", "app_a_v2_zero", "v3_policy_range", "app_a_v3_range"):
+        assert f"[MISMATCH] {key}:" in out
+
+
+def test_policy_P_range_and_mutation_counts_follow_their_primaries(
+    tree: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    replace_once(tree / "raw" / "exp2-policies.json", b'"digit_plus_position": 1.0', b'"digit_plus_position": 0.9')
+    replace_once(tree / "raw" / "exp2-policies.json", b'"match_last": 1.0', b'"match_last": 0.9')
+    replace_once(tree / "raw" / "exp2-policies.json", b'"minority_tag_tail5": 1.0', b'"minority_tag_tail5": 0.9')
+    replace_once(tree / "raw" / "exp2-policies.json", b'"same_tag_as_last_row": 1.0', b'"same_tag_as_last_row": 0.9')
+    replace_once(tree / "raw" / "exp2-policies.json", b'"tag_length[last]": 1.0', b'"tag_length[last]": 0.9')
+    replace_once(tree / "raw" / "exp1-mutation.json", b'"status": "KILLED"', b'"status": "SURVIVED"')
+    code, out = run(tree, capsys)
+    assert code == 1
+    for key in ("e2_policy_range", "mutation_e1"):
+        assert f"[MISMATCH] {key}:" in out

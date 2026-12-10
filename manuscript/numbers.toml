@@ -503,10 +503,10 @@ fmt = "str"
 text = "all 12 v3 pairs"
 
 [n.e1_no_policy_v2_otime]
-file = "exp1-verdict.json"
-expr = "'For v2 and O_time no registered policy pair produces such a difference' if all(len(n['fixture_pairs']) == 0 for b in ('v2', 'O_time') for n in d['batteries'][b]['named']) else 'some'"
+file = "exp1-policies.json"
+expr = "(lambda B: 'On v2 every registered policy scores exactly zero, and on O_time all ' + str(len([p for p in B['O_time']['policies'].values() if not p['positive_control']])) + ' do' if all(p['C'] == 0 for b in ('v2', 'O_time') for p in B[b]['policies'].values() if not p['positive_control']) else 'nonzero')(d['batteries'])"
 fmt = "str"
-text = "For v2 and O_time no registered policy pair produces such a difference"
+text = "On v2 every registered policy scores exactly zero, and on O_time all 29 do"
 
 [n.e1_sens_otime_pair]
 file = "exp1-verdict.json"
@@ -745,9 +745,9 @@ text = "−0.000"
 
 [n.e2_policy]
 file = "exp2-verdict.json"
-expr = "(lambda L: 'The same list of ' + str(len(L)) + ' registered policy pairs, common to all ' + str(len(d['describe']['named'])) + ' named pairs' if all(sorted((x['high'], x['low']) for x in n['fixture_pairs']) == L for n in d['describe']['named']) else 'lists differ')(sorted((x['high'], x['low']) for x in d['fixture_pairs_over_delta_min']))"
+expr = "(lambda L: 'so the same ' + str(len(L)) + ' policy pairs, common to all ' + str(len(d['describe']['named'])) + ' named pairs' if all(sorted((x['high'], x['low']) for x in n['fixture_pairs']) == L for n in d['describe']['named']) else 'lists differ')(sorted((x['high'], x['low']) for x in d['fixture_pairs_over_delta_min']))"
 fmt = "str"
-text = "The same list of 237 registered policy pairs, common to all 11 named pairs"
+text = "so the same 237 policy pairs, common to all 11 named pairs"
 
 [n.e2_sens]
 file = "exp2-verdict.json"
@@ -963,10 +963,10 @@ fmt = "str"
 text = "The 14 pairs that the anchor reports and the procedure does not name"
 
 [n.std_units_range]
-file = "comparison.json"
-expr = "'with ' + f(min(d['experiment1_stage2'][b]['n_units'] for b in ('v2', 'v3', 'O_time')), ',') + ' to ' + f(max(d['experiment1_stage2'][b]['n_units'] for b in ('v2', 'v3', 'O_time')), ',') + ' units per model'"
+file = "exp1-verdict.json"
+expr = "'rest on ' + str(min(d['batteries'][b]['R'] for b in ('v2', 'v3', 'O_time'))) + ' to ' + str(max(d['batteries'][b]['R'] for b in ('v2', 'v3', 'O_time'))) + ' replicates as clusters'"
 fmt = "str"
-text = "with 1,656 to 2,400 units per model"
+text = "rest on 32 to 138 replicates as clusters"
 
 [n.std_v3_policy]
 # every v3 pair reported by the anchor is on the task whose registered policy pairs exceed delta_min
@@ -1032,6 +1032,109 @@ expr = "(lambda x, named: 'the anchor reports ' + str(x['C_P']['n_reported']) + 
 fmt = "str"
 text = "the anchor reports 13 pairs, which contain all 11 named pairs and two more"
 
+
+# ------------------------------------------------------------------ round-2 revision (2026-12-11)
+[n.intro_ladder2]
+file = "posthoc.json"
+expr = "(lambda S: 'of the ' + str(S['no_policy_pair']) + ' pairs that thus pass step 2, ' + str(S['worst_case']) + ' also meet the worst' if S['replicate'] == 0 else 'some')(d['delta_min_sweep']['0.10']['steps_experiment1'])"
+text = "of the 16 pairs that thus pass step 2, 10 also meet the worst"
+
+[n.e1_step3_ladder]
+file = "posthoc.json"
+expr = "(lambda E: 'On the ladder, ' + word(sum(r['sensitivity_ok'] for r in E['v2']['named'])) + ' v2 pairs and ' + [' − '.join(r['pair']) for r in E['O_time']['named'] if r['sensitivity_ok']][0] + ' on O_time reach step 3, so ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' pairs may be spoken of')(d['delta_min_sweep']['0.10']['experiment1'])"
+text = "On the ladder, nine v2 pairs and qwen3:14b − qwen3:8b on O_time reach step 3, so 10 pairs may be spoken of"
+
+[n.v3_policy_range]
+file = "exp1-policies.json"
+expr = "(lambda C: 'On v3 they range from ' + f(min(C), 'g') + ' to ' + f(max(C), '.3f'))([p['C'] for p in d['batteries']['v3']['policies'].values() if not p['positive_control']])"
+fmt = "str"
+text = "On v3 they range from −1 to 0.064"
+
+[n.app_a_v3_range]
+file = "exp1-policies.json"
+expr = "(lambda C: 'on v3 the ' + str(len(C)) + ' policies range from ' + f(min(C), 'g') + ' to ' + f(max(C), '.3f'))([p['C'] for p in d['batteries']['v3']['policies'].values() if not p['positive_control']])"
+fmt = "str"
+text = "on v3 the 15 policies range from −1 to 0.064"
+
+[n.app_a_v2_zero]
+file = "exp1-policies.json"
+expr = "(lambda C: 'On v2 all ' + word(len(C)) + ' policies score exactly 0' if all(c == 0 for c in C) else 'nonzero')([p['C'] for p in d['batteries']['v2']['policies'].values() if not p['positive_control']])"
+fmt = "str"
+text = "On v2 all six policies score exactly 0"
+
+[n.app_a_otime_zero]
+file = "exp1-policies.json"
+expr = "(lambda C: 'on O_time all ' + str(len(C)) + ' score exactly 0' if all(c == 0 for c in C) else 'nonzero')([p['C'] for p in d['batteries']['O_time']['policies'].values() if not p['positive_control']])"
+fmt = "str"
+text = "on O_time all 29 score exactly 0"
+
+[n.e2_policy_range]
+file = "exp2-policies.json"
+expr = "(lambda P: str(len(P)) + ' registered policies have $P$ from ' + f(min(P.values()), 'g') + ' to +' + f(max(P.values()), 'g') if set(P) == {k for k in P} and not set(P) & set(d['excluded_positive_controls']) else 'bad')(d['policy_P'])"
+fmt = "str"
+text = "29 registered policies have $P$ from −1 to +1"
+
+[n.e2_policy_sets]
+file = "posthoc.json"
+expr = "'These ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['total']) + ' are the set of the frozen decision; the registration also reports ' + str(d['policy_pairs']['experiment2']['with_position_pairs_over_delta_min']['total']) + ' with ' + word(len(d['policy_pairs']['experiment2']['position_policies'])) + ' position policies added'"
+text = "These 237 are the set of the frozen decision; the registration also reports 300 with three position policies added"
+
+[n.lb_v2]
+file = "comparison.json"
+expr = "'reports ' + str(d['experiment1_stage2']['v2']['steps']['Lb']['n']) + ' v2 model pairs above $\\Delta_{min}$'"
+text = "reports 10 v2 model pairs above $\\Delta_{min}$"
+
+[n.fig2_caption2]
+file = "posthoc.json"
+expr = "'none of these ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' reaches step 4' if d['delta_min_sweep']['0.10']['steps_experiment1']['replicate'] == 0 else 'some'"
+text = "none of these 10 reaches step 4"
+
+[n.e1_sketch]
+file = "exp1-sketch.json"
+expr = "(lambda R, n: 'across ' + f(len(R), ',') + ' cells of ' + f(n, ',') + ' repetitions, the largest numbers of false namings and of false calibrated negatives in a cell were each ' + str(max(r['false_establish'] for r in R)) + ' of ' + f(n, ',') if max(r['false_establish'] for r in R) == max(r['false_negative'] for r in R) else 'differ')(d['rows'], d['params']['n_sims'])"
+fmt = "str"
+text = "across 1,440 cells of 2,000 repetitions, the largest numbers of false namings and of false calibrated negatives in a cell were each 1 of 2,000"
+
+[n.e2_share_of_pairs]
+file = "exp2-verdict.json"
+expr = "'the order changes ' + str(len(d['established'])) + ' of the ' + str(d['K']) + ' ordered model'"
+fmt = "str"
+text = "the order changes 11 of the 30 ordered model"
+
+[n.e2_P_positive]
+file = "exp2-verdict.json"
+expr = "'it is positive for ' + word(sum(1 for m in d['describe']['models'].values() if m['P'] > 0)) + ' of the ' + word(len(d['describe']['models'])) + ' models and negative for ' + ' and '.join(k for k, m in sorted(d['describe']['models'].items()) if m['P'] < 0)"
+fmt = "str"
+text = "it is positive for four of the six models and negative for llama3.1:8b and qwen3:1.7b"
+
+[n.mutation_e1]
+file = "exp1-mutation.json"
+expr = "str(sum(1 for m in d['mutants'] if m['status'] == 'KILLED')) + ' of ' + str(len(d['mutants'])) + ' for Experiment 1' if d['all_killed'] else 'not all'"
+fmt = "str"
+text = "303 of 303 for Experiment 1"
+
+[n.mutation_e2]
+file = "exp2-mutation.json"
+expr = "str(sum(1 for m in d['mutants'] if m['status'] == 'KILLED')) + ' of ' + str(len(d['mutants'])) + ' for Experiment 2' if d['all_killed'] else 'not all'"
+fmt = "str"
+text = "130 of 130 for Experiment 2"
+
+[n.abs_none]
+file = "posthoc.json"
+expr = "'none of the ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' keeps a' if d['delta_min_sweep']['0.10']['steps_experiment1']['replicate'] == 0 else 'some'"
+text = "none of the 10 keeps a"
+
+[n.intro_none]
+file = "posthoc.json"
+expr = "'None of these ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' keeps' if d['delta_min_sweep']['0.10']['steps_experiment1']['replicate'] == 0 else 'some'"
+text = "None of these 10 keeps"
+
+[n.lookup_units]
+file = "exp1-pilot-gate.json"
+expr = "'On ' + str(min(v['n_units'] for v in d['lookup'].values())) + ' units per model' if len({v['n_units'] for v in d['lookup'].values()}) == 1 else 'varies'"
+fmt = "str"
+text = "On 72 units per model"
+
 [allow]
 tokens = [
   "95%",   # one-sided 95% Clopper-Pearson: the level of the bound, a method constant
@@ -1049,7 +1152,8 @@ tokens = [
   "Apache-2.0",
   "CC-BY-4.0",
   "SHA-256",
-  "14B parameters",                                           # the registered size bound of the population, in the abstract
+  "14B parameters",
+  "at least 0.90",                                           # Table E1: registered ceiling band, a design constant                                           # the registered size bound of the population, in the abstract
 ]
 patterns = [
   '\$\$[\s\S]*?\$\$',                     # display math
@@ -1071,9 +1175,9 @@ patterns = [
   '\[\d+(?:, \d+)*\](?:–\[\d+\])?',      # citations (checked by check_refs.py)
   '\b[Ss]teps? \d(?:–\d)?\b',           # steps of the ladder (§3.9)
   '\([1-4]\)',                          # numbered steps and outcomes in running text
-  '\bAppendix [A-F](?:\.\d)?\b',        # appendix labels
-  '(?m)^### [A-F]\.\d',                 # appendix subsection headings
-  '\bTable [A-F]1\b',                    # appendix table labels
+  '\bAppendix [A-F](?:\.\d{1,2})?\b',   # appendix labels
+  '(?m)^### [A-F]\.\d{1,2}',            # appendix subsection headings
+  '\bTable [A-F]\d\b',                   # appendix table labels
   '\bTables \d+ and \d+\b',             # pairs of table labels
   '\bSection \d\b',                     # section label in a heading
 ]
@@ -1098,7 +1202,7 @@ rows = """[
     ('O_time', 'O_time', 'tag_blind', 'label-blind', 'no', 'position, display order, frequency, the row count, copying a neighbour row, a fixed label order'),
     ('O_time', 'O_time', 'tag_relative', 'label-relative', 'no', 'rows with the same day label as the first or last row, or the majority or minority label of the first or last rows'),
     ('O_time', 'O_time', 'tag_literal', 'digit-reading', 'part', 'the larger or smaller digit, a particular digit, the lexical order or length of the label, digit plus position'),
-    ('O_time (Exp. 2 only)', 'O_time', 'position_extra', 'position', 'no', 'the earlier or later row of the probed room, or the last row'),
+    ('O_time (Exp. 2, reported only)', 'O_time', 'position_extra', 'position', 'no', 'the earlier or later row of the probed room, or the last row'),
   ]
 ]"""
 
@@ -1111,8 +1215,8 @@ text = "0.5615"
 
 [n.v3_nn_pairs]
 file = "posthoc.json"
-expr = "'In ' + str(sum(v for k, v in d['policy_pairs']['experiment1']['v3']['pairs_over_delta_min']['by_family'].items() if 'nearest_neighbor' in k)) + ' of the ' + str(d['policy_pairs']['experiment1']['v3']['pairs_over_delta_min']['total']) + ' pairs'"
-text = "In 14 of the 15 pairs"
+expr = "'in ' + str(sum(v for k, v in d['policy_pairs']['experiment1']['v3']['pairs_over_delta_min']['by_family'].items() if 'nearest_neighbor' in k)) + ' of the ' + str(d['policy_pairs']['experiment1']['v3']['pairs_over_delta_min']['total']) + ', one policy'"
+text = "in 14 of the 15, one policy"
 
 [n.v3_breakdown_words]
 file = "posthoc.json"
@@ -1151,24 +1255,24 @@ text = "In 92 of the 237 policy pairs"
 
 [n.e2_policy_breakdown]
 file = "posthoc.json"
-expr = "'of the ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['total']) + ' policy pairs that produce a change above $\\Delta_{min}$, ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['both_blind']) + ' consist of two policies that do not read the digits, ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['one_reads_part']) + ' contain one policy that reads them and ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['both_read_part']) + ' contain two. With the ' + word(len(d['policy_pairs']['experiment2']['position_policies'])) + ' position policies that the registration of Experiment 2 adds, there are ' + str(d['policy_pairs']['experiment2']['with_position_pairs_over_delta_min']['total']) + ' such pairs, of which ' + str(d['policy_pairs']['experiment2']['with_position_pairs_over_delta_min']['both_blind']) + ' read no digits'"
-text = "of the 237 policy pairs that produce a change above $\\Delta_{min}$, 92 consist of two policies that do not read the digits, 112 contain one policy that reads them and 33 contain two. With the three position policies that the registration of Experiment 2 adds, there are 300 such pairs, of which 132 read no digits"
+expr = "'of the ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['total']) + ' policy pairs of the frozen decision that produce a change above $\\Delta_{min}$, ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['both_blind']) + ' consist of two policies that do not read the digits, ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['one_reads_part']) + ' contain one policy that reads them and ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['both_read_part']) + ' contain two. With the ' + word(len(d['policy_pairs']['experiment2']['position_policies'])) + ' position policies that the registration reports in addition, there are ' + str(d['policy_pairs']['experiment2']['with_position_pairs_over_delta_min']['total']) + ' such pairs, of which ' + str(d['policy_pairs']['experiment2']['with_position_pairs_over_delta_min']['both_blind']) + ' read no digits'"
+text = "of the 237 policy pairs of the frozen decision that produce a change above $\\Delta_{min}$, 92 consist of two policies that do not read the digits, 112 contain one policy that reads them and 33 contain two. With the three position policies that the registration reports in addition, there are 300 such pairs, of which 132 read no digits"
 
 # ------------------------------------------------------------------ revision: place-specific phrases of the ladder counts
 [n.abs_ladder]
 file = "posthoc.json"
-expr = "'three of four tasks gave ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['named']) + ' named pairs. Of these, ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['no_policy_pair']) + ' cannot be produced by registered strategy pairs, and ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' also survive'"
-text = "three of four tasks gave 28 named pairs. Of these, 16 cannot be produced by registered strategy pairs, and 10 also survive"
+expr = "(lambda S: 'three of four tasks gave ' + str(S['named']) + ' named pairs. On one task, strategy pairs reading the outcome record without its deciding condition produce all ' + str(len(d['delta_min_sweep']['0.10']['experiment1']['v3']['named'])) + '. ' + {16: 'Sixteen'}.get(S['no_policy_pair'], 'unexpected') + ' pass the check and ' + str(S['worst_case']) + ' also the' if S['replicate'] == 0 else 'some')(d['delta_min_sweep']['0.10']['steps_experiment1'])"
+text = "three of four tasks gave 28 named pairs. On one task, strategy pairs reading the outcome record without its deciding condition produce all 12. Sixteen pass the check and 10 also the"
 
 [n.abs_e2]
 file = "posthoc.json"
-expr = "'changed ' + str(d['delta_min_sweep']['0.10']['steps_experiment2']['named']) + ' named differences by more than the threshold'"
-text = "changed 11 named differences by more than the threshold"
+expr = "'changed ' + str(d['delta_min_sweep']['0.10']['steps_experiment2']['named']) + ' model'"
+text = "changed 11 model"
 
 [n.intro_ladder]
 file = "posthoc.json"
-expr = "'In Experiment 1, ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['named']) + ' pairs were named, ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['no_policy_pair']) + ' of them cannot be produced by a registered policy pair, and ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' also meet'"
-text = "In Experiment 1, 28 pairs were named, 16 of them cannot be produced by a registered policy pair, and 10 also meet"
+expr = "'In Experiment 1, ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['named']) + ' pairs were named (§4.3). On v3, registered policy pairs produce all ' + str(len(d['delta_min_sweep']['0.10']['experiment1']['v3']['named'])) + ' named differences'"
+text = "In Experiment 1, 28 pairs were named (§4.3). On v3, registered policy pairs produce all 12 named differences"
 
 [n.intro_anchor]
 file = "comparison.json"
@@ -1182,13 +1286,13 @@ text = "changed the signed differences of 11 named pairs by more than"
 
 [n.e1_step2]
 file = "posthoc.json"
-expr = "'so ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['no_policy_pair']) + ' pairs pass step 2'"
-text = "so 16 pairs pass step 2"
+expr = "'the ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['no_policy_pair']) + ' named pairs of these two tasks pass step 2. The count of ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['no_policy_pair']) + ' is inherited'"
+text = "the 16 named pairs of these two tasks pass step 2. The count of 16 is inherited"
 
 [n.e1_step3]
 file = "posthoc.json"
-expr = "(lambda E: word(sum(r['sensitivity_ok'] for r in E['v2']['named'])).capitalize() + ' of the ' + str(len(E['v2']['named'])) + ' v2 pairs and ' + word(sum(r['sensitivity_ok'] for r in E['O_time']['named'])) + ' of the ' + word(len(E['O_time']['named'])) + ' O_time pairs (' + [' − '.join(r['pair']) for r in E['O_time']['named'] if r['sensitivity_ok']][0] + ') meet it, so ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' pairs may be spoken of')(d['delta_min_sweep']['0.10']['experiment1'])"
-text = "Nine of the 11 v2 pairs and one of the five O_time pairs (qwen3:14b − qwen3:8b) meet it, so 10 pairs may be spoken of"
+expr = "(lambda E: 'Taken alone, the condition holds for ' + str(sum(r['sensitivity_ok'] for b in ('v2', 'v3', 'O_time') for r in E[b]['named'])) + ' pairs: ' + word(sum(r['sensitivity_ok'] for r in E['v2']['named'])) + ' on v2, ' + word(sum(r['sensitivity_ok'] for r in E['v3']['named'])) + ' on v3 and ' + word(sum(r['sensitivity_ok'] for r in E['O_time']['named'])) + ' on O_time')(d['delta_min_sweep']['0.10']['experiment1'])"
+text = "Taken alone, the condition holds for 18 pairs: nine on v2, eight on v3 and one on O_time"
 
 [n.e1_step4]
 file = "posthoc.json"
@@ -1202,8 +1306,8 @@ text = "Ten of the 28 named pairs of Experiment 1 reach step 3"
 
 [n.e2_step1]
 file = "posthoc.json"
-expr = "'so all ' + str(d['delta_min_sweep']['0.10']['steps_experiment2']['named']) + ' pairs stop at step 1' if d['delta_min_sweep']['0.10']['steps_experiment2']['no_policy_pair'] == 0 else 'no'"
-text = "so all 11 pairs stop at step 1"
+expr = "'and all ' + str(d['delta_min_sweep']['0.10']['steps_experiment2']['named']) + ' pairs stop at step 1' if d['delta_min_sweep']['0.10']['steps_experiment2']['no_policy_pair'] == 0 else 'no'"
+text = "and all 11 pairs stop at step 1"
 
 [n.disc_measured]
 file = "posthoc.json"

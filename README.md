@@ -5,8 +5,8 @@
 This repository holds the manuscript (`manuscript/main.md`, in progress) and the records its numbers
 come from. Two pre-registered experiments compare six open models of up to 14B parameters on
 synthetic tasks that place a table of records in the context and ask for one option. Each task is
-built from pairs of arms that differ only in the attribute that decides the answer, so that a stated
-set of policies that do not read the attribute scores zero. The manuscript reports which model-pair
+built from pairs of arms that swap the attribute that decides the answer (for three of the four tasks
+nothing else changes), so that a stated set of policies that do not read the attribute scores zero. The manuscript reports which model-pair
 score differences meet the pre-registered decision rule, what those differences do and do not
 license, and what to report beside a comparison when position and recency are confounded.
 
@@ -39,7 +39,7 @@ uv run --no-project --with pytest python -m pytest -q analysis/tests
   and secondary descriptions; the manuscript marks every quantity as pre-registered or post hoc
   where it is used (some quantities in `sensitivity.json`, such as the replicate-mean bounds of v2
   and v3, recompute pre-registered secondary descriptions that are also in the decision record).
-  The per-call records (each prompt and output) will be deposited in Zenodo at submission.
+  The per-call records (each output with the SHA-256 of the messages sent) will be deposited in Zenodo at submission.
 - `analysis/` — the number check and its tests, and `analysis/figures/make_figures.py`, which draws the
   figures in `manuscript/figures/` from `data/raw/`
   (`uv run --no-project --with matplotlib python analysis/figures/make_figures.py`).
