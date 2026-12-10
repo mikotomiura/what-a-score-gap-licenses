@@ -72,6 +72,9 @@ def figure1() -> None:
     """The procedure and the ladder of what a named score gap licenses, with the counts of Experiment 1."""
     ph = load("posthoc.json")["delta_min_sweep"]["0.10"]
     s1, s2 = ph["steps_experiment1"], ph["steps_experiment2"]
+    # the worst-case condition taken alone (reported beside the step, §3.9)
+    alone1 = sum(n["sensitivity_ok"] for b in ("v2", "v3", "O_time") for n in ph["experiment1"][b]["named"])
+    alone2 = sum(n["sensitivity_ok"] for n in ph["experiment2"]["named"])
     fig, ax = plt.subplots(figsize=(7.9, 3.9))
     ax.set_xlim(0, 107)
     ax.set_ylim(0, 54)
@@ -127,12 +130,12 @@ def figure1() -> None:
         ),
         (
             "2  No policy pair",
-            f"Licenses: no explanation by\na registered policy pair. Per\ntask, settled before any run.\n\nExp. 1: {s1['no_policy_pair']}   Exp. 2: {s2['no_policy_pair']}",
+            f"Licenses: no explanation by\na registered policy pair. Per\ntask, settled without model output.\n\nExp. 1: {s1['no_policy_pair']}   Exp. 2: {s2['no_policy_pair']}",
             ORANGE,
         ),
         (
             "3  Worst case",
-            f"Licenses: the direction of the\ndifference in $r$ (share of the\ntarget). Still named when other\nanswers take worst values.\nExp. 1: {s1['worst_case']}   Exp. 2: {s2['worst_case']}",
+            f"Licenses: the direction of the\ndifference in $r$ (target share of\ntarget-or-foil answers). Bound holds\nwith other answers at worst values.\nExp. 1: {s1['worst_case']}   Exp. 2: {s2['worst_case']}\nTaken alone: Exp. 1: {alone1}   Exp. 2: {alone2}",
             AQUA,
         ),
     ]
@@ -147,7 +150,7 @@ def figure1() -> None:
     ax.text(
         xs[1],
         ey - 3.6,
-        "Each registered check keeps the pairs that pass it",
+        "Keeping only the pairs that pass each check is our arrangement",
         fontsize=7.6,
         color=INK2,
     )
@@ -168,7 +171,7 @@ def figure2() -> None:
             step = 1 if n["fixture_pairs"] else (3 if n["sensitivity_ok"] else 2)
             rows.append((b, f"{abbr(n['pair'][0])} − {abbr(n['pair'][1])}", n["lower_bound"], step))
     assert len(rows) == 28
-    colour = {1: ORANGE, 2: BLUE, 3: AQUA}
+    colour = {1: BLUE, 2: ORANGE, 3: AQUA}  # the colours of the steps in Figure 1
 
     fig, ax = plt.subplots(figsize=(6.6, 7.8))
     y, ticks, labels, seps = 0, [], [], []
@@ -194,8 +197,8 @@ def figure2() -> None:
     ax.grid(axis="x", color=GRID, linewidth=0.5)
     ax.set_axisbelow(True)
     handles = [
-        Line2D([], [], marker="o", linestyle="", color=ORANGE, markersize=6, label="stops at step 1 (a policy pair produces it)"),
-        Line2D([], [], marker="o", linestyle="", color=BLUE, markersize=6, label="stops at step 2"),
+        Line2D([], [], marker="o", linestyle="", color=BLUE, markersize=6, label="stops at step 1 (a policy pair produces it)"),
+        Line2D([], [], marker="o", linestyle="", color=ORANGE, markersize=6, label="stops at step 2"),
         Line2D([], [], marker="o", linestyle="", color=AQUA, markersize=6, label="reaches step 3"),
     ]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, frameon=False, fontsize=7.3)

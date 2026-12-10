@@ -565,9 +565,9 @@ text = "+0.147"
 # ------------------------------------------------------------------ §4.4 unit of analysis
 [n.e1_rep_counts]
 file = "sensitivity.json"
-expr = "(lambda E: ('none' if E['v2']['named_over_delta_min']['replicate'] == 0 else word(E['v2']['named_over_delta_min']['replicate'])) + ' of the ' + str(E['v2']['named_over_delta_min']['of']) + ' v2 pairs, ' + word(E['v3']['named_over_delta_min']['replicate']) + ' of the ' + str(E['v3']['named_over_delta_min']['of']) + ' v3 pairs and ' + word(E['O_time']['named_over_delta_min']['replicate']) + ' of the ' + word(E['O_time']['named_over_delta_min']['of']) + ' O_time pairs')(d['experiment1_stage2'])"
+expr = "(lambda E: ('none' if E['v2']['named_over_delta_min']['replicate'] == 0 else word(E['v2']['named_over_delta_min']['replicate'])) + ' of the ' + str(E['v2']['named_over_delta_min']['of']) + ' v2 pairs and ' + word(E['v3']['named_over_delta_min']['replicate']) + ' of the ' + str(E['v3']['named_over_delta_min']['of']) + ' v3 pairs')(d['experiment1_stage2'])"
 fmt = "str"
-text = "none of the 11 v2 pairs, six of the 12 v3 pairs and one of the five O_time pairs"
+text = "none of the 11 v2 pairs and six of the 12 v3 pairs"
 
 [n.e1_rep_prereg_agree]
 # the pre-registered replicate bounds (verdict) agree with the recomputation for every named v2 and v3 pair
@@ -751,9 +751,9 @@ text = "so the same 237 policy pairs, common to all 11 named pairs"
 
 [n.e2_sens]
 file = "exp2-verdict.json"
-expr = "word(len(d['sensitivity_ok'])).capitalize() + ' of the ' + str(len(d['established'])) + ' named pairs meet' if len(d['sensitivity_ok']) == sum(n['sensitivity_ok'] for n in d['describe']['named']) else 'mismatch'"
+expr = "'holds for ' + word(len(d['sensitivity_ok'])) + ' of the ' + str(len(d['established'])) + ' named pairs' if len(d['sensitivity_ok']) == sum(n['sensitivity_ok'] for n in d['describe']['named']) else 'mismatch'"
 fmt = "str"
-text = "Six of the 11 named pairs meet"
+text = "holds for six of the 11 named pairs"
 
 [n.e2_ex_r_al]
 file = "followup.json"
@@ -858,9 +858,9 @@ text = "0.255"
 # ------------------------------------------------------------------ §5.6 unit of analysis
 [n.e2_rep]
 file = "sensitivity.json"
-expr = "(lambda E: str(E['named_over_delta_min']['replicate']) + ' of the ' + str(E['named_over_delta_min']['of']) + ' named pairs; the exception is ' + ' − '.join(next(n['pair'] for n in E['named'] if n['lower_bound_replicate'] < 0.1)) + ' (' + f(next(n['lower_bound_replicate'] for n in E['named'] if n['lower_bound_replicate'] < 0.1), '.3f') + ')' if E['named_over_delta_min']['replicate'] == len(E['named']) - 1 else 'other')(d['experiment2_stage3'])"
+expr = "(lambda E: str(E['named_over_delta_min']['replicate']) + ' of the ' + str(E['named_over_delta_min']['of']) + ' named pairs of Experiment 2; the exception is ' + ' − '.join(next(n['pair'] for n in E['named'] if n['lower_bound_replicate'] < 0.1)) + ' (' + f(next(n['lower_bound_replicate'] for n in E['named'] if n['lower_bound_replicate'] < 0.1), '.3f') + ')' if E['named_over_delta_min']['replicate'] == len(E['named']) - 1 else 'other')(d['experiment2_stage3'])"
 fmt = "str"
-text = "10 of the 11 named pairs; the exception is qwen3:14b − qwen3:8b (0.072)"
+text = "10 of the 11 named pairs of Experiment 2; the exception is qwen3:14b − qwen3:8b (0.072)"
 
 [n.e2_itemtype_none]
 file = "sensitivity.json"
@@ -1074,11 +1074,6 @@ expr = "(lambda P: str(len(P)) + ' registered policies have $P$ from ' + f(min(P
 fmt = "str"
 text = "29 registered policies have $P$ from −1 to +1"
 
-[n.e2_policy_sets]
-file = "posthoc.json"
-expr = "'These ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['total']) + ' are the set of the frozen decision; the registration also reports ' + str(d['policy_pairs']['experiment2']['with_position_pairs_over_delta_min']['total']) + ' with ' + word(len(d['policy_pairs']['experiment2']['position_policies'])) + ' position policies added'"
-text = "These 237 are the set of the frozen decision; the registration also reports 300 with three position policies added"
-
 [n.lb_v2]
 file = "comparison.json"
 expr = "'reports ' + str(d['experiment1_stage2']['v2']['steps']['Lb']['n']) + ' v2 model pairs above $\\Delta_{min}$'"
@@ -1092,9 +1087,9 @@ text = "For Experiment 1 the largest numbers were 1 of 2,000 each"
 
 [n.e2_share_of_pairs]
 file = "exp2-verdict.json"
-expr = "'the order changes ' + str(len(d['established'])) + ' of the ' + str(d['K']) + ' ordered model'"
+expr = "'changes the differences of ' + str(len(d['established'])) + ' of the ' + str(d['K'] // 2) + ' model pairs' if len(set(tuple(sorted(p)) for p in d['established'])) == len(d['established']) else 'both directions named'"
 fmt = "str"
-text = "the order changes 11 of the 30 ordered model"
+text = "changes the differences of 11 of the 15 model pairs"
 
 [n.e2_P_positive]
 file = "exp2-verdict.json"
@@ -1234,11 +1229,6 @@ file = "posthoc.json"
 expr = "[ 'the ceiling is ' + f(x['replicate_lower_bound_if_constant'], '.3f') + ', and reaching $\\Delta_{min}$ would take ' + str(x['n_replicates_needed_if_constant']) + ' replicates against the ' + str(d['replicate_ceiling']['experiment1']['O_time']['R']) + ' run' for x in d['replicate_ceiling']['experiment1']['O_time']['named'] if x['pair'] == ['qwen3:14b', 'qwen3:8b']][0]"
 text = "the ceiling is 0.039, and reaching $\\Delta_{min}$ would take 226 replicates against the 138 run"
 
-[n.e2_policy_blind]
-file = "posthoc.json"
-expr = "'In ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['both_blind']) + ' of the ' + str(d['policy_pairs']['experiment2']['registered_pairs_over_delta_min']['total']) + ' policy pairs'"
-text = "In 92 of the 237 policy pairs"
-
 [n.e2_policy_breakdown]
 # split at the hyphens of "label-blind" and "digit-reading" (the formatter prints a hyphen as U+2212)
 file = "posthoc.json"
@@ -1258,8 +1248,9 @@ text = "policy and 33 contain two. With the three position policies that the reg
 # ------------------------------------------------------------------ revision: place-specific phrases of the ladder counts
 [n.abs_ladder]
 file = "posthoc.json"
-expr = "(lambda S: 'three of four tasks gave ' + str(S['named']) + ' named pairs. On one task, as registered in advance, policy pairs reading outcomes without the deciding condition produce all ' + str(len(d['delta_min_sweep']['0.10']['experiment1']['v3']['named'])) + '. ' + {16: 'Sixteen'}.get(S['no_policy_pair'], 'unexpected') + ' pass the policy check and ' + str(S['worst_case']) + ' also the')(d['delta_min_sweep']['0.10']['steps_experiment1'])"
-text = "three of four tasks gave 28 named pairs. On one task, as registered in advance, policy pairs reading outcomes without the deciding condition produce all 12. Sixteen pass the policy check and 10 also the"
+expr = "(lambda S, E: 'three of four tasks gave ' + str(S['named']) + ' named pairs. On one, as registered, policy pairs can produce all ' + str(len(E['v3']['named'])) + ' named gaps. The other ' + str(S['no_policy_pair']) + ' pass the policy check, ' + word(len(E['O_time']['named'])) + ' by theorem alone; ' + str(S['worst_case']) + ' of these and ' + word(sum(1 for n in E['v3']['named'] if n['sensitivity_ok'])) + ' of the ' + str(len(E['v3']['named'])) + ' meet the' if S['no_policy_pair'] == len(E['v2']['named']) + len(E['O_time']['named']) else 'mismatch')(d['delta_min_sweep']['0.10']['steps_experiment1'], d['delta_min_sweep']['0.10']['experiment1'])"
+fmt = "str"
+text = "three of four tasks gave 28 named pairs. On one, as registered, policy pairs can produce all 12 named gaps. The other 16 pass the policy check, five by theorem alone; 10 of these and eight of the 12 meet the"
 
 [n.abs_e2]
 file = "posthoc.json"
@@ -1268,8 +1259,9 @@ text = "changed 11 model"
 
 [n.intro_ladder]
 file = "posthoc.json"
-expr = "'In Experiment 1, ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['named']) + ' pairs were named (§4.3). On v3, registered policy pairs produce all ' + str(len(d['delta_min_sweep']['0.10']['experiment1']['v3']['named'])) + ' named differences'"
-text = "In Experiment 1, 28 pairs were named (§4.3). On v3, registered policy pairs produce all 12 named differences"
+expr = "'In Experiment 1, ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['named']) + ' pairs were named (§4.3). On v3, registered policy pairs can produce all ' + str(len(d['delta_min_sweep']['0.10']['experiment1']['v3']['named'])) + ' named differences'"
+fmt = "str"
+text = "In Experiment 1, 28 pairs were named (§4.3). On v3, registered policy pairs can produce all 12 named differences"
 
 [n.intro_anchor]
 file = "comparison.json"
@@ -1303,15 +1295,16 @@ text = "All 11 pairs stop at step 1"
 
 [n.disc_untested]
 file = "posthoc.json"
-expr = "'That the ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' pairs at step 3'"
-text = "That the 10 pairs at step 3"
+expr = "'Whether the ' + str(d['delta_min_sweep']['0.10']['steps_experiment1']['worst_case']) + ' pairs at step 3'"
+fmt = "str"
+text = "Whether the 10 pairs at step 3"
 
 [n.disc_one_order]
 file = "comparison.json"
-expr = "'opposite directions for ' + str(len(d['experiment2_stage3']['C_orders']['reported_opposite_directions'])) + ' pairs depending on the order chosen'"
-text = "opposite directions for 10 pairs depending on the order chosen"
+expr = "(lambda C: 'opposite directions for ' + str(len(C['reported_opposite_directions'])) + ' of the ' + str(sum(len(v) for k, v in C.items() if k.startswith('reported'))) + ' model pairs depending on the order chosen')(d['experiment2_stage3']['C_orders'])"
+fmt = "str"
+text = "opposite directions for 10 of the 15 model pairs depending on the order chosen"
 
-# ------------------------------------------------------------------ round-3 revision (2026-12-11)
 [n.covered_counts]
 # the families that the theorem of Appendix B covers (Table A1); a covered policy must score exactly 0
 file = "exp1-policies.json"
@@ -1319,10 +1312,10 @@ expr = "(lambda O, V: 'All ' + str(len(O)) + ' O_time policies and ' + str(sum(1
 text = "All 29 O_time policies and 7 of the 15 v3 policies are of kinds that the theorem"
 
 [n.e2_enlarge]
-# over the 15 unordered model pairs: same sign of the C_al and T differences, and |C_al| > |T| exactly for the named pairs
 file = "exp2-verdict.json"
-expr = "(lambda M, P: 'has the sign of the $T$ difference in ' + str(sum(1 for a, b in P if (M[a]['C_al'] - M[b]['C_al']) * (M[a]['T'] - M[b]['T']) > 0)) + ' and exceeds it in absolute value in exactly the ' + str(len(d['established'])) + ' named pairs' if set(tuple(sorted(x)) for x in d['established']) == set((a, b) for a, b in P if (M[a]['C_al'] - M[b]['C_al']) * (M[a]['T'] - M[b]['T']) > 0 and abs(M[a]['C_al'] - M[b]['C_al']) > abs(M[a]['T'] - M[b]['T'])) else 'differ')(d['describe']['models'], [(a, b) for i, a in enumerate(sorted(d['describe']['models'])) for b in sorted(d['describe']['models'])[i + 1:]])"
-text = "has the sign of the $T$ difference in 14 and exceeds it in absolute value in exactly the 11 named pairs"
+expr = "(lambda M, P: 'has the sign of the $T$ difference in ' + str(sum(1 for a, b in P if (M[a]['C_al'] - M[b]['C_al']) * (M[a]['T'] - M[b]['T']) > 0)) + ', exceeds it in absolute value in ' + str(sum(1 for a, b in P if abs(M[a]['C_al'] - M[b]['C_al']) > abs(M[a]['T'] - M[b]['T']))) + ', and does both in exactly the ' + str(len(d['established'])) + ' named pairs' if set(tuple(sorted(x)) for x in d['established']) == set((a, b) for a, b in P if (M[a]['C_al'] - M[b]['C_al']) * (M[a]['T'] - M[b]['T']) > 0 and abs(M[a]['C_al'] - M[b]['C_al']) > abs(M[a]['T'] - M[b]['T'])) else 'differ')(d['describe']['models'], [(a, b) for i, a in enumerate(sorted(d['describe']['models'])) for b in sorted(d['describe']['models'])[i + 1:]])"
+fmt = "str"
+text = "has the sign of the $T$ difference in 14, exceeds it in absolute value in 12, and does both in exactly the 11 named pairs"
 
 [n.e1_sketch_shapes]
 file = "exp1-sketch.json"
@@ -1345,3 +1338,30 @@ file = "exp1-sketch.json"
 expr = "(lambda R, n, k: 'Clopper–Pearson upper bound ' + f(max(r['false_establish_upper95'] for r in R), '.4f') + '), and so was the largest number of false calibrated negatives' if abs(max(r['false_establish_upper95'] for r in R) - cp_upper(k, n)) < 1e-6 else 'differ')(d['rows'], d['params']['n_sims'], max(r['false_establish'] for r in d['rows']))"
 text = "Clopper–Pearson upper bound 0.0024), and so was the largest number of false calibrated negatives"
 
+# §1 conclusion 1: v3 pairs that meet the worst-case condition taken alone (DA-12)
+[n.intro_v3_worst]
+file = "posthoc.json"
+expr = "'the condition also holds for ' + word(sum(1 for n in d['delta_min_sweep']['0.10']['experiment1']['v3']['named'] if n['sensitivity_ok'])) + ' v3 pairs'"
+fmt = "str"
+text = "the condition also holds for eight v3 pairs"
+
+# §4.4: O_time pairs whose replicate bound reaches Delta_min (post hoc)
+[n.e1_rep_counts_o]
+file = "sensitivity.json"
+expr = "(lambda E: word(E['O_time']['named_over_delta_min']['replicate']) + ' of the ' + word(E['O_time']['named_over_delta_min']['of']) + ' O_time pairs')(d['experiment1_stage2'])"
+fmt = "str"
+text = "one of the five O_time pairs"
+
+# F.10: named pairs whose anti-aligned C difference is dominated by the contribution of r
+[n.e2_anti_r_dominant]
+file = "followup.json"
+expr = "(lambda N: 'they do for ' + str(sum(1 for n in N if abs(n['by_order']['anti']['r_part']) > abs(n['by_order']['anti']['q_part']))) + ' of the ' + str(len(N)) + ' pairs')(d['experiment2_stage3']['named'])"
+fmt = "str"
+text = "they do for 10 of the 11 pairs"
+
+# F.10: the one exception
+[n.e2_anti_q_exception]
+file = "followup.json"
+expr = "(lambda X: 'for ' + short(X['pair'][0]) + ' − ' + short(X['pair'][1]) + ' the contribution of $q$ (' + f(X['by_order']['anti']['q_part'], '+.3f') + ') outweighs that of $r$ (' + f(X['by_order']['anti']['r_part'], '+.3f') + ')')(next(n for n in d['experiment2_stage3']['named'] if abs(n['by_order']['anti']['r_part']) <= abs(n['by_order']['anti']['q_part'])))"
+fmt = "str"
+text = "for qwen3:4b − qwen3:1.7b the contribution of $q$ (+0.006) outweighs that of $r$ (−0.003)"

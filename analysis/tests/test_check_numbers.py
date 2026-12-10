@@ -155,7 +155,7 @@ def test_count_in_a_phrase_follows_the_primary(tree: Path, capsys: pytest.Captur
 
 
 def test_word_for_a_count_altered_in_text(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    replace_once(tree / "main.md", b"Six of the 11 named pairs meet", b"Seven of the 11 named pairs meet")
+    replace_once(tree / "main.md", b"holds for six of the 11 named pairs", b"holds for seven of the 11 named pairs")
     code, out = run(tree, capsys)
     assert code == 1
     assert "[UNUSED] e2_sens" in out
@@ -192,7 +192,10 @@ def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture
         ),
         (b"changed 11 model", b"changed 12 model", "abs_e2"),
         (b"three of four tasks gave 28 named pairs", b"three of four tasks gave 12 named pairs", "abs_ladder"),
-        (b"and 10 also the worst", b"and 12 also the worst", "abs_ladder"),
+        (b"; 10 of these and eight", b"; 12 of these and eight", "abs_ladder"),
+        (b"and eight of the 12 meet the", b"and seven of the 12 meet the", "abs_ladder"),
+        (b"The other 16 pass the policy check, five by", b"The other 16 pass the policy check, four by", "abs_ladder"),
+        (b"the condition also holds for eight v3 pairs", b"the condition also holds for seven v3 pairs", "intro_v3_worst"),
         (
             b"In Experiment 1, 28 pairs were named (",
             b"In Experiment 1, 12 pairs were named (",
@@ -204,6 +207,11 @@ def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture
         (b"condition holds for 18 pairs", b"condition holds for 12 pairs", "e1_step3"),
         (b"so for 10 pairs the direction", b"so for 12 pairs the direction", "e1_step3_ladder"),
         (b"in exactly the 11 named pairs", b"in exactly the 12 named pairs", "e2_enlarge"),
+        (b"exceeds it in absolute value in 12,", b"exceeds it in absolute value in 11,", "e2_enlarge"),
+        (b"changes the differences of 11 of the 15 model pairs", b"changes the differences of 11 of the 30 model pairs", "e2_share_of_pairs"),
+        (b"they do for 10 of the 11 pairs", b"they do for 11 of the 11 pairs", "e2_anti_r_dominant"),
+        (b"of $q$ (+0.006) outweighs", b"of $q$ (+0.007) outweighs", "e2_anti_q_exception"),
+        (b"for one of the five O_time pairs", b"for two of the five O_time pairs", "e1_rep_counts_o"),
         (b"All 29 O_time policies", b"All 12 O_time policies", "covered_counts"),
     ],
 )
@@ -302,7 +310,8 @@ def test_covered_policies_must_score_zero(tree: Path, capsys: pytest.CaptureFixt
 
 
 def test_enlargement_follows_the_model_scores(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    # section 5.2 says the aligned difference exceeds the T difference in absolute value in exactly the named pairs;
+    # section 5.2 says the aligned difference has the sign of the T difference and exceeds it in absolute value in
+    # exactly the named pairs (12 of the 15 exceed it in absolute value alone);
     # moving one model's aligned score so that an unnamed pair also grows must break the sentence
     # (llama3.1:8b 0.041 -> 0.200 makes llama3.1:8b - qwen3:1.7b, which is not named, grow beyond its T difference)
     replace_once(tree / "raw" / "exp2-verdict.json", b'"C_al": 0.04064542483660131', b'"C_al": 0.2')
