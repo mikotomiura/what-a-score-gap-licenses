@@ -35,7 +35,9 @@ uv run --no-project --with pytest python -m pytest -q analysis/tests
 - `manuscript/` — the manuscript and the number ledger.
 - `data/raw/` — byte-identical copies of the decision records, the post hoc sensitivity records,
   the pre-registration simulations and each run's metadata; provenance and SHA-256 in `data/data.md`.
-- `analysis/` — the number check and its tests.
+- `analysis/` — the number check and its tests, and `analysis/figures/make_figures.py`, which draws the
+  figures in `manuscript/figures/` from `data/raw/`
+  (`uv run --no-project --with matplotlib python analysis/figures/make_figures.py`).
 
 ## Licence
 

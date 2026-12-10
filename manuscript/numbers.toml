@@ -1246,6 +1246,8 @@ patterns = [
   'outcomes? \([123]\)|\([123]\) [a-z]',  # outcome labels
   '(?m)^\d+\. ',                          # ordered-list numbers
   '\*?Tables? \d+\b',                     # table labels
+  '\*?Figures? \d+\b',                    # figure labels
+  '!\[[^\]]*\]\([^)]*\)',                 # figure image links (drawn by analysis/figures/make_figures.py)
   '\b14B\b',                             # the registered size bound of the population
   '\b(?:1\.7|4|8|14)b\b',               # qwen3 sizes as labels (table legends)
   '\[\d+(?:, \d+)*\](?:–\[\d+\])?',      # citations (checked by check_refs.py)
