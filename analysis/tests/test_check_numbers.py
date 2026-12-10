@@ -150,13 +150,12 @@ def test_count_in_a_phrase_follows_the_primary(tree: Path, capsys: pytest.Captur
     replace_once(tree / "raw" / "exp1-verdict.json", b'"sensitivity_ok": false', b'"sensitivity_ok": true')
     code, out = run(tree, capsys)
     assert code == 1
-    assert "[MISMATCH] e1_sens_counts" in out and "two of the five O_time pairs" in out
     assert "[MISMATCH] e1_sens_otime_pair" in out
     assert "[TABLE] e1_named row 24" in out
 
 
 def test_word_for_a_count_altered_in_text(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    replace_once(tree / "main.md", b"Six of the 11 named pairs meet it", b"Seven of the 11 named pairs meet it")
+    replace_once(tree / "main.md", b"Six of the 11 named pairs meet", b"Seven of the 11 named pairs meet")
     code, out = run(tree, capsys)
     assert code == 1
     assert "[UNUSED] e2_sens" in out
@@ -192,15 +191,19 @@ def test_reference_list_is_not_scanned(tree: Path, capsys: pytest.CaptureFixture
             "abstract_e2_named",
         ),
         (
-            b"$C_{al}$ changed the signed differences of 11",
-            b"$C_{al}$ changed the signed differences of 12",
-            "intro_e2_named",
+            b"changed 11 named differences by more than the threshold",
+            b"changed 12 named differences by more than the threshold",
+            "abs_e2",
         ),
-        (b"for none of the 11 v2 pairs (a", b"for none of the 12 v2 pairs (a", "intro_v2_rep_none"),
-        (b"with 28 named pairs; the fourth", b"with 12 named pairs; the fourth", "abstract_e1_named"),
-        (b"Of the 28 named pairs, only one", b"Of the 12 named pairs, only one", "intro_both_checks"),
-        (b"of 6.1\xe2\x80\x9313.3 (a post hoc", b"of 6.1\xe2\x80\x9312 (a post hoc", "intro_deff_v2"),
-        (b"Three of the four tasks", b"Two of the four tasks", "intro_tasks_established"),
+        (b"three of four tasks gave 28 named pairs", b"three of four tasks gave 12 named pairs", "abs_ladder"),
+        (
+            b"In Experiment 1, 28 pairs were named, 16 of them",
+            b"In Experiment 1, 28 pairs were named, 12 of them",
+            "intro_ladder",
+        ),
+        (b"so 16 pairs pass step 2", b"so 12 pairs pass step 2", "e1_step2"),
+        (b"Of the 10 pairs at step 3", b"Of the 12 pairs at step 3", "e1_step4"),
+        (b"recommendations reports 42 pairs", b"recommendations reports 12 pairs", "disc_anchor"),
     ],
 )
 def test_count_repeated_in_abstract_and_introduction(
@@ -219,7 +222,7 @@ def test_report_survives_a_console_without_the_characters(tree: Path) -> None:
     import subprocess
     import sys
 
-    replace_once(tree / "main.md", b"of 6.1\xe2\x80\x9313.3 (a post hoc", b"of 6.1\xe2\x80\x9312 (a post hoc")
+    replace_once(tree / "main.md", b"## 4 Experiment 1", b"Range 0.123\xe2\x80\x930.456.\n\n## 4 Experiment 1")
     proc = subprocess.run(
         [
             sys.executable,
@@ -236,5 +239,15 @@ def test_report_survives_a_console_without_the_characters(tree: Path) -> None:
     out = proc.stdout.decode("cp932")
     assert proc.returncode == 1, proc.stderr.decode("cp932", "replace")
     assert b"Traceback" not in proc.stderr
-    assert "[UNUSED] intro_deff_v2" in out
-    assert "1 problem(s)" in out
+    assert "[UNSOURCED]" in out and "'0.123'" in out
+    assert "2 problem(s)" in out
+
+
+def test_ladder_count_follows_the_posthoc_primary(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # the steps of the ladder are read from the post hoc recomputation; a change there must reach
+    # every place that quotes the count of step 3
+    replace_once(tree / "raw" / "posthoc.json", b'"worst_case": 10', b'"worst_case": 11')
+    code, out = run(tree, capsys)
+    assert code == 1
+    for key in ("abs_ladder", "intro_ladder", "e1_step3", "e1_step4", "fig2_caption", "disc_measured"):
+        assert f"[MISMATCH] {key}" in out

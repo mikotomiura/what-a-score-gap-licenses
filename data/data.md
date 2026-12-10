@@ -1,18 +1,22 @@
 # data
 
 `raw/` holds byte-identical copies of the primary records, made by `paper/gather.ps1 -Only 04` in the author's working repository and checked there with `-Verify` (SHA-256).
-The per-call records are not included yet; how they will be released is decided before publication.
+The per-call records are not included here; they will be deposited in Zenodo at submission, with a fixed version of this repository (manuscript, Data availability).
+The note "見た後" (post hoc) marks the analysis as computed after the results were seen; some of its quantities recompute pre-registered secondary descriptions that are also in the decision records (for example the replicate-mean bounds of v2 and v3 in `sensitivity.json`), and the manuscript states the status of each quantity where it is used.
 
 | file | source in the working repository | SHA-256 | size | note |
 |---|---|---|---|---|
 | `raw/exp1-verdict.json` | `experiments/20261126-benchmark-stage2-discriminability/results/main/verdict.json` | `fed772f7260815867a4a8086b63f3f180d05674dce193d7ad30d93261e9eca5a` | 116028 B | 実験 1 (段 2 本走) の verdict。H1〜H3 |
 | `raw/exp1-models.json` | `experiments/20261126-benchmark-stage2-discriminability/results/models.json` | `d4215ee25ca65b35b4e6b10f89afeb2c2fddce3b44d49497ccdc6fa1a9c6e236` | 3461 B | 実験 1 のモデルの来歴 |
 | `raw/exp1-sketch.json` | `experiments/20261126-benchmark-stage2-discriminability/results/sketch.json` | `82b65469a2d26bb610e0ae20994a6963cf6a9c144988f18f33c2a04acf764bb7` | 891053 B | 実験 1 の事前の模擬 (見取り図) |
+| `raw/exp1-pilot-gate.json` | `experiments/20261126-benchmark-stage2-discriminability/results/pilot/gate.json` | `e83b8bdf84acdda31c7555a1b426e4a59e5d80f56e3daf6bc41ca506eedeeeac` | 59570 B | 実験 1 の pilot の gate (G の STOP_POWER の検出力の表) |
 | `raw/exp2-verdict.json` | `experiments/20261130-benchmark-stage3-main/results/verdict.json` | `1725664cdc567104ed3eb03aefe57e5e466419665e60d3e6b171f5befb1eb228` | 484638 B | 実験 2 (段 3-2 本走) の verdict。H4・H5 |
 | `raw/exp2-sketch.json` | `experiments/20261130-benchmark-stage3-main/results/sketch.json` | `c3b98d42eccbc28f36b4a494a784a981deef4b5cc421c12d867a52811a3e04dd` | 600169 B | 実験 2 の事前の模擬 (見取り図、1,056 セル) |
 | `raw/exp2-pilot-gate.json` | `experiments/20261130-benchmark-stage3-main/results/pilot/gate.json` | `d5337707dca2c719d8fba2476f91ad93c38748f614494938fe5cabb82459a8c3` | 99847 B | 実験 2 の null pilot の gate (注入模型の反復数) |
 | `raw/sensitivity.json` | `experiments/20261208-benchmark-stage3-3-sensitivity/results/sensitivity.json` | `4134ca1e687201875bf21bb8fd4c31bbdeb598dece2abf32d87cf425517c084f` | 93982 B | 解析単位の感度と q/r の寄与 (見た後) |
 | `raw/followup.json` | `experiments/20261208-benchmark-stage3-3-sensitivity/results/followup.json` | `b0b8828a2210b009b650610d17709f276e69ae0fc20a1d0f0e5b90f2aef96074` | 30354 B | replicate 内の相関と SD (見た後) |
+| `raw/comparison.json` | `experiments/20261210-paper04-standard-comparison/results/comparison.json` | `c653a2fd49091297203b77a798c4666497e7b5b640c8b904b9b9ab996c3916b7` | 89348 B | 標準の手順との比較 (梯子・実験 2 の順、見た後、DV-6) |
+| `raw/posthoc.json` | `experiments/20261211-paper04-revision-posthoc/results/posthoc.json` | `b397c8b69e8605ed4304979ce759cb8c57562e7b2a6b5e5defb0455e1cd9eb53` | 53446 B | 方策の対の内訳・replicate 平均の下限の天井・Δ_min の掃引 (見た後、round-1 の X2・X7・X8) |
 | `raw/parser_check/blind.json` | `experiments/20261208-benchmark-stage3-3-sensitivity/results/parser_check/blind.json` | `b3ad820f60168f7c6e419da304e0f2fc2a111979225e8ad3b86d36349a103849` | 27175 B | parser の照合 (main の読み、見た後) |
 | `raw/parser_check/compare.json` | `experiments/20261208-benchmark-stage3-3-sensitivity/results/parser_check/compare.json` | `ffd1e1440b89c60c28a11728c1ed4294944d17f7cb8925a36ff60d393fdb520a` | 669 B | parser の照合 (main の読み、見た後) |
 | `raw/parser_check/key.json` | `experiments/20261208-benchmark-stage3-3-sensitivity/results/parser_check/key.json` | `7890d1b30faec56aa5f16a1c5d5f511ce9d01b1b88275e154cbac794b76c1fb0` | 4859 B | parser の照合 (main の読み、見た後) |

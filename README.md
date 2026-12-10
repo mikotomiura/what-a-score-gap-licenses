@@ -33,8 +33,13 @@ uv run --no-project --with pytest python -m pytest -q analysis/tests
 ## Layout
 
 - `manuscript/` — the manuscript and the number ledger.
-- `data/raw/` — byte-identical copies of the decision records, the post hoc sensitivity records,
-  the pre-registration simulations and each run's metadata; provenance and SHA-256 in `data/data.md`.
+- `data/raw/` — byte-identical copies of the decision records, the records of the sensitivity
+  analyses and post hoc recomputations, the pre-registration simulations and each run's metadata;
+  provenance and SHA-256 in `data/data.md`. The decision records hold the pre-registered decisions
+  and secondary descriptions; the manuscript marks every quantity as pre-registered or post hoc
+  where it is used (some quantities in `sensitivity.json`, such as the replicate-mean bounds of v2
+  and v3, recompute pre-registered secondary descriptions that are also in the decision record).
+  The per-call records (each prompt and output) will be deposited in Zenodo at submission.
 - `analysis/` — the number check and its tests, and `analysis/figures/make_figures.py`, which draws the
   figures in `manuscript/figures/` from `data/raw/`
   (`uv run --no-project --with matplotlib python analysis/figures/make_figures.py`).

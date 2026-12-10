@@ -75,3 +75,5 @@ paper in §2 is listed, with the sentence it comes from, in the `[allow]` tokens
 | [116] | Simultaneous lower confidence bounds after selection, with a maxT-type correction, compared by coverage with Wald, Wilson and Clopper–Pearson bounds; a precedent for §4.7 and §5.10 | §1, §2.3 |
 | [117] | Resolving power: the ability of a metric to distinguish classifiers of similar quality | §2.3 |
 | [118] | Meaning-preserving rewriting of the numbers in math word problems degrades general-purpose models more than math-oriented ones | §2.2 |
+| [119] | The argument-based approach to validation: claims based on scores laid out as inferences and assumptions, with more ambitious claims needing more support (*abstract only*) | §2.6 |
+| [120] | The reference point for the statistical comparison of classifiers over multiple data sets | §2.3 |

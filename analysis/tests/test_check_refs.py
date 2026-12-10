@@ -63,23 +63,23 @@ def test_baseline_passes_with_ssot(tree: Path, capsys: pytest.CaptureFixture[str
 
 def test_entry_not_cited(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
     # [110] is cited once; drop the citation
-    replace_once(tree / "main.md", b"facts the model already knows [110]", b"facts the model already knows")
+    replace_once(tree / "main.md", b"ordering of known facts [110]", b"ordering of known facts")
     code, out = run(tree, capsys)
     assert code == 1
     assert "[UNCITED] [110]" in out
 
 
 def test_citation_without_entry(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    replace_once(tree / "main.md", b"(TRAM [106])", b"(TRAM [106, 999])")
+    replace_once(tree / "main.md", b"TRAM [106],", b"TRAM [106, 999],")
     code, out = run(tree, capsys)
     assert code == 1
     assert "[MISSING] [999]" in out
 
 
 def test_range_is_expanded(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    # [94] is cited inside the range [92]–[97] and directly in §2.5; remove the direct citation
+    # [94] is cited inside the range [92]–[97] (Appendix F.1) and directly in §2.5; remove the direct citation
     # and the entry, and the range must still report it as missing
-    replace_once(tree / "main.md", b"(CheckList [94])", b"(CheckList)")
+    replace_once(tree / "main.md", b"behavioural testing [94]", b"behavioural testing")
     raw = (tree / "main.md").read_bytes()
     start = raw.index(b"- [94] ")
     end = raw.index(b"\n", start) + 1
