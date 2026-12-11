@@ -1,8 +1,8 @@
 # What a score gap licenses
 
-*Paired controls for comparing small open models on context-record tasks* (draft)
+*Paired controls for comparing small open models on context-record tasks*
 
-This repository holds the manuscript (`manuscript/main.md`, in progress) and the records its numbers
+This repository holds the manuscript (`manuscript/main.md`, the version submitted to the journal) and the records its numbers
 come from. Two pre-registered experiments compare six open models of up to 14B parameters on
 synthetic tasks that place a table of records in the context and ask for one option. Each task is
 built from pairs of arms that swap the attribute that decides the answer (for three of the four tasks
@@ -56,7 +56,8 @@ the address is given only when the uploaded file is built (`--email`) and is not
   and secondary descriptions; the manuscript marks every quantity as pre-registered or post hoc
   where it is used (some quantities in `sensitivity.json`, such as the replicate-mean bounds of v2
   and v3, recompute pre-registered secondary descriptions that are also in the decision record).
-  The per-call records (each output with the SHA-256 of the messages sent) will be deposited in Zenodo at submission.
+  The per-call records (each output with the SHA-256 of the messages sent) are deposited in Zenodo with a
+  fixed version of this repository: https://doi.org/10.5281/zenodo.25095748.
 - `analysis/` — the number check, the submission build and read-back check, their tests, and `analysis/figures/make_figures.py`, which draws the
   figures in `manuscript/figures/` from `data/raw/`
   (`uv run --no-project --with matplotlib python analysis/figures/make_figures.py`).

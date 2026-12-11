@@ -1,7 +1,7 @@
 # data
 
 `raw/` holds byte-identical copies of the primary records, made by `paper/gather.ps1 -Only 04` in the author's working repository and checked there with `-Verify` (SHA-256).
-The per-call records are not included here; they will be deposited in Zenodo at submission, with a fixed version of this repository (manuscript, Data availability).
+The per-call records are not included here; they are deposited in Zenodo with a fixed version of this repository (https://doi.org/10.5281/zenodo.25095748; manuscript, Data availability). The deposit's `DEPOSIT-MANIFEST.json` gives the source, SHA-256 and size of each record and the key of the decision record (`raw/exp1-verdict.json`, `raw/exp2-verdict.json`) under which the same SHA-256 is stored.
 The note "post hoc" marks the analysis as computed after the results were seen; some of its quantities recompute pre-registered secondary descriptions that are also in the decision records (for example the replicate-mean bounds of v2 and v3 in `sensitivity.json`), and the manuscript states the status of each quantity where it is used.
 
 | file | source in the working repository | SHA-256 | size | note |

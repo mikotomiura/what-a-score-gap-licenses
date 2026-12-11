@@ -14,7 +14,8 @@ license:
   - MIT
   - CC-BY-4.0
 repository-code: "https://github.com/mikotomiura/what-a-score-gap-licenses"
-version: "0.1.0-draft"
+version: "1.0.0-submission"
+doi: "10.5281/zenodo.25095748"
 keywords:
   - LLM evaluation
   - paired controls

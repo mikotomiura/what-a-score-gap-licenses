@@ -1134,7 +1134,8 @@ tokens = [
   "SHA-256",
   "14B parameters",
   "14 billion parameters",                                    # the registered size bound of the population, in the abstract
-  "at least 0.90",                                           # Table E1: registered ceiling band, a design constant                                           # the registered size bound of the population, in the abstract
+  "https://doi.org/10.5281/zenodo.25095748",                  # §8, Data availability: DOI of the Zenodo deposit (reserved 2026-12-12), an identifier
+  "at least 0.90",                                        # Table E1: registered ceiling band, a design constant                                           # the registered size bound of the population, in the abstract
 ]
 patterns = [
   '\$\$[\s\S]*?\$\$',                     # display math
