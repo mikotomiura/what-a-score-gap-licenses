@@ -27,7 +27,7 @@ that is not in the ledger. The mutation
 tests in `analysis/tests/` show that each of these failures is detected:
 
 ```
-uv run --no-project --with pytest python -m pytest -q analysis/tests
+uv run --no-project --with pytest --with pypandoc-binary==1.17 python -m pytest -q analysis/tests
 ```
 
 ## Building the submission
