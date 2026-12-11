@@ -65,5 +65,7 @@ the address is given only when the uploaded file is built (`--email`) and is not
 
 - Code (`analysis/`): Apache-2.0 OR MIT (`LICENSE`, `LICENSE-MIT`).
 - Manuscript (`manuscript/`) and data (`data/`): CC-BY-4.0 (`LICENSE-CC-BY-4.0.txt`).
-  The run metadata in `data/raw/meta/` includes the chat templates of third-party models; the terms
-  for redistributing them are being checked before this repository is made public.
+  The run metadata in `data/raw/meta/` includes the chat templates of the models, which are not
+  covered by CC-BY-4.0: each is redistributed under the terms of its model (Gemma Terms of Use,
+  Llama 3.1 Community License, Apache-2.0), copied with the required notices in `data/third-party/`.
+  Built with Llama.
