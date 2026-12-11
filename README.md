@@ -30,6 +30,23 @@ tests in `analysis/tests/` show that each of these failures is detected:
 uv run --no-project --with pytest python -m pytest -q analysis/tests
 ```
 
+## Building the submission
+
+The journal version (LaTeX, Springer Nature template) is built from `manuscript/main.md`; there is
+no second copy of the text. `analysis/scripts/make_latex.py` converts it with pandoc 3.9 into
+`build/submission/main.tex`, renumbering the references in order of first citation; pdfLaTeX sets
+it; `analysis/scripts/check_pdf_text.py` reads the PDF back and checks every word, ledger number,
+table and float number against `main.md`. One command (needs uv, a TeX distribution with `CJKutf8`
+and the IPAex Type 1 fonts, and `pdftotext`):
+
+```
+bash submission/build.sh
+```
+
+The template class is vendored unmodified in `submission/template/` (LPPL; source and SHA-256 in
+`VENDORED.json`). The page carries a placeholder where the corresponding author's e-mail address goes;
+the address is given only when the uploaded file is built (`--email`) and is not stored here.
+
 ## Layout
 
 - `manuscript/` — the manuscript and the number ledger.
@@ -40,7 +57,7 @@ uv run --no-project --with pytest python -m pytest -q analysis/tests
   where it is used (some quantities in `sensitivity.json`, such as the replicate-mean bounds of v2
   and v3, recompute pre-registered secondary descriptions that are also in the decision record).
   The per-call records (each output with the SHA-256 of the messages sent) will be deposited in Zenodo at submission.
-- `analysis/` — the number check and its tests, and `analysis/figures/make_figures.py`, which draws the
+- `analysis/` — the number check, the submission build and read-back check, their tests, and `analysis/figures/make_figures.py`, which draws the
   figures in `manuscript/figures/` from `data/raw/`
   (`uv run --no-project --with matplotlib python analysis/figures/make_figures.py`).
 

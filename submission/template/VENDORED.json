@@ -1,0 +1,27 @@
+{
+  "what": "Springer Nature LaTeX authoring template for journal articles, December 2024 version. Only the class file is vendored; the bibliography is set with thebibliography, so no .bst is needed.",
+  "source_page": "https://www.springernature.com/gp/authors/campaigns/latex-author-support/see-where-our-services-will-take-you/18782940",
+  "download_url": "https://cms-resources.apps.public.k8s.springernature.io/springer-cms/rest/v1/content/18782940/data/v12",
+  "download_label": "Download the journal article template package (December 2024 version) (ZIP, 880.68 KB)",
+  "retrieved": "2026-12-11",
+  "zip_sha256": "812e76dcaa9c28dc1bff1fb6065d51729b67d4ea140552a05088317414a3ecae",
+  "files": {
+    "sn-jnl.cls": {
+      "path_in_zip": "sn-article-template/sn-jnl.cls",
+      "sha256": "36d0c3273a59d48dc6a9c7b080dfa1ec50dc10229d8751568d1f2e490ffa5ecc",
+      "provides": "sn-jnl 2019/11/18 v0.1: An authoring template for Springer Journal articles",
+      "line_ends": "CR (kept byte for byte; see .gitattributes)"
+    }
+  },
+  "licence": "The class file states that it may be distributed and/or modified under the conditions of the LaTeX Project Public License, version 1.3c or later. It is vendored unmodified.",
+  "not_vendored": {
+    "sn-article-template/sn-article.tex": "71777936dca4952ac34aef4b98f5ce543fe50597efb2c1798cbb7a97767b70a9",
+    "sn-article-template/user-manual.pdf": "4bb5d025c3ec64825cb3f4e1590d7ecc73b51c3c7c53e06711f59d2e840ed9e9",
+    "sn-article-template/bst/sn-mathphys-num.bst": "b3a7c7fbcc1e7f9619de634fcea2f5bb7a245818a5942bc576e40ea001633332"
+  },
+  "guidelines": {
+    "url": "https://cms-resources.apps.public.k8s.springernature.io/springer-cms/rest/v1/content/27837778/data/v1",
+    "title": "Best Practice Guidelines for LaTeX Manuscripts",
+    "sha256": "920ddedb901075978127ff6766df7c91d4eab607b6e161c722a3421f66c75fe4"
+  }
+}

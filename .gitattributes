@@ -1,2 +1,4 @@
 # The copies in data/raw are pinned by SHA-256 (data/data.md); keep their bytes as they are.
 data/raw/** -text
+# The vendored journal class is pinned by SHA-256 (submission/template/VENDORED.json); it uses CR line ends.
+submission/template/sn-jnl.cls -text
